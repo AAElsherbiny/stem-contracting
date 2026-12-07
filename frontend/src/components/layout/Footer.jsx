@@ -32,19 +32,19 @@ export default function Footer() {
           <nav aria-label="Services">
             <h2 className={headingClass}>Services</h2>
             <ul>
-              <li><Link to="/services" className={linkClass}>Civil &amp; architectural</Link></li>
-              <li><Link to="/services" className={linkClass}>Electrical</Link></li>
+              <li><Link to="/services?group=civil" className={linkClass}>Civil &amp; architectural</Link></li>
+              <li><Link to="/services?group=electrical" className={linkClass}>Electrical</Link></li>
               <li><Link to="/quote" className={linkClass}>Request a quote</Link></li>
             </ul>
           </nav>
         </div>
 
         <p className="mt-12 border-t border-line pt-6 text-[13px] leading-[22px] text-muted">
-          © 2026 {site.name}. {site.tagline}.
+          © {new Date().getFullYear()} {site.name}. {site.tagline}.
         </p>
       </div>
     </footer>
-      {/* Top bar: contact is always visible */}
+      {/* Contact bar closing the page */}
       <div className="bg-ink text-[13px] leading-[22px] text-white">
         <div className="wrap flex h-[34px] items-center justify-between gap-4">
           <span className="opacity-85 max-sm:hidden">{site.address}</span>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { services, serviceDetails } from "../../data/siteData";
 import PageHeader from "../../components/ui/PageHeader";
 import Blueprint from "../../components/ui/Blueprint";
@@ -6,7 +7,16 @@ import Button from "../../components/ui/Button";
 import CtaBanner from "../../components/ui/CtaBanner";
 
 export default function ServicesPage() {
-  const [sel, setSel] = useState({ group: services[0], item: services[0].items[0] });
+  // Remounts on every visit, so a link to a group applies even when already on this page.
+  return <Services key={useLocation().key} />;
+}
+
+function Services() {
+  const [params] = useSearchParams();
+  const [sel, setSel] = useState(() => {
+    const group = services.find((g) => g.id === params.get("group")) ?? services[0];
+    return { group, item: group.items[0] };
+  });
 
   return (
     <>

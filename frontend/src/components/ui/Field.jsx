@@ -14,20 +14,3 @@ export default function Field({ label, as: Tag = "input", className = "", ...res
     </div>
   );
 }
-
-// Styled native file picker.
-export function FileField({ label, ...rest }) {
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-[15px] leading-[26px] font-bold">{label}</label>
-      <input
-        id={id}
-        type="file"
-        accept="image/*"
-        className={`${inputClass} py-3 text-[15px] file:mr-3 file:rounded-sm file:border file:border-ink/60 file:bg-[#f0f0f0] file:px-2 file:text-[15px]`}
-        {...rest}
-      />
-    </div>
-  );
-}

@@ -1,11 +1,16 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import HomePage from "./pages/Home/HomePage";
 import ServicesPage from "./pages/Services/ServicesPage";
 import ProjectsPage from "./pages/Projects/ProjectsPage";
 import ProjectDetailPage from "./pages/ProjectDetail/ProjectDetailPage";
 import ContactPage from "./pages/Contact/ContactPage";
-import AdminPage from "./pages/Admin/AdminPage";
+import QuotePage from "./pages/Quote/QuotePage";
+import AdminLayout from "./pages/Admin/AdminLayout";
+import AdminHome from "./pages/Admin/AdminHome";
+import AdminProjects from "./pages/Admin/AdminProjects";
+import AdminProjectForm from "./pages/Admin/AdminProjectForm";
+import AboutPage from "./pages/About/AboutPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
 export default function App() {
@@ -16,10 +21,17 @@ export default function App() {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:id" element={<ProjectDetailPage />} />
-        <Route path="/about" element={<PlaceholderPage title="About" />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/profile" element={<PlaceholderPage title="STEM Profile" />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/quote" element={<PlaceholderPage title="Request a quote" />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="home" replace />} />
+          <Route path="home" element={<AdminHome />} />
+          <Route path="projects" element={<AdminProjects />} />
+          <Route path="projects/new" element={<AdminProjectForm key="new" />} />
+          <Route path="projects/:id" element={<AdminProjectForm />} />
+        </Route>
+        <Route path="/quote" element={<QuotePage />} />
         <Route path="*" element={<PlaceholderPage title="Page not found" notFound />} />
       </Route>
     </Routes>

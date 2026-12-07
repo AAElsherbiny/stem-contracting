@@ -11,7 +11,7 @@ const arrow =
 export default function CarouselControls({ count, index, onSelect, onPrev, onNext, label = "slide", className = "" }) {
   return (
     <div className={`flex items-center justify-between ${className}`}>
-      <div className="flex gap-0.5">
+      <div className="flex min-w-0 flex-wrap gap-0.5">
         {Array.from({ length: count }, (_, i) => (
           <button
             key={i}
@@ -25,7 +25,7 @@ export default function CarouselControls({ count, index, onSelect, onPrev, onNex
           </button>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex shrink-0 gap-2">
         <button type="button" onClick={onPrev} aria-label={`Previous ${label}`} className={arrow}>{chevron("M15 6l-6 6 6 6")}</button>
         <button type="button" onClick={onNext} aria-label={`Next ${label}`} className={arrow}>{chevron("M9 6l6 6-6 6")}</button>
       </div>

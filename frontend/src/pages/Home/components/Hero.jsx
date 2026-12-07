@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { heroSlides } from "../../../data/siteData";
-import { getSliderPhotos } from "../../../data/projectsStore";
+import { useContent } from "../../../content/ContentContext";
 import Button from "../../../components/ui/Button";
 import Blueprint from "../../../components/ui/Blueprint";
 import CarouselControls from "../../../components/ui/CarouselControls";
 
 export default function Hero() {
-  const [i, setI] = useState(0);
-  const photos = useMemo(getSliderPhotos, []);
-  const n = heroSlides.length;
-  const s = heroSlides[i];
+  const [index, setI] = useState(0);
+  const { slider: photos } = useContent();
+  // One slide per uploaded photo; the line drawings appear only when there are none.
+  const n = photos.length || heroSlides.length;
+  const i = index % n;
+  const s = heroSlides[i % heroSlides.length]; // the slide texts repeat
 
   return (
     <section
@@ -35,7 +37,7 @@ export default function Hero() {
           <p className="text-lead mt-6 max-w-[603px] whitespace-pre-line text-white/85">{s.text}</p>
 
           <div className="mt-6 flex flex-wrap gap-4">
-            <Button to="/services">{s.cta}</Button>
+            <Button to={s.to}>{s.cta}</Button>
             <Button to="/quote" variant="outline" className="border-white text-white hover:bg-white/15">
               Request a quote
             </Button>
@@ -44,14 +46,16 @@ export default function Hero() {
       </div>
 
       <div className="wrap relative w-full pb-8">
-        <CarouselControls
-          count={n}
-          index={i}
-          onSelect={setI}
-          onPrev={() => setI((i + n - 1) % n)}
-          onNext={() => setI((i + 1) % n)}
-          label="slide"
-        />
+        {n > 1 && (
+          <CarouselControls
+            count={n}
+            index={i}
+            onSelect={setI}
+            onPrev={() => setI((i + n - 1) % n)}
+            onNext={() => setI((i + 1) % n)}
+            label="slide"
+          />
+        )}
       </div>
     </section>
   );

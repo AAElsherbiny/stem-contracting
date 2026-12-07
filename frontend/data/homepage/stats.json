@@ -1,0 +1,21 @@
+{
+  "visible": true,
+  "items": [
+    {
+      "value": "48",
+      "label": "Projects delivered"
+    },
+    {
+      "value": "1,200+",
+      "label": "Units completed"
+    },
+    {
+      "value": "35",
+      "label": "Clients served"
+    },
+    {
+      "value": "5",
+      "label": "Years since 2021"
+    }
+  ]
+}

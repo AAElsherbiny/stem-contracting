@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../data";
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, serif;
