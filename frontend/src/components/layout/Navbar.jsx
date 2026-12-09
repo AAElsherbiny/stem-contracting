@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { navLinks } from "../../data/siteData";
 import Button from "../ui/Button";
 import Logo from "../ui/Logo";
+import ProfileLink from "../ui/ProfileLink";
 
 // Active page is underlined + aria-current.
 function linkClass({ isActive }) {
@@ -12,8 +13,10 @@ function linkClass({ isActive }) {
 }
 
 export default function Navbar() {
-  // The only state in the shell: opens the menu on small screens.
-  const [open, setOpen] = useState(false);
+  // The small-screen menu is open only on the page it was opened on, so any navigation closes it.
+  const { key } = useLocation();
+  const [openedOn, setOpenedOn] = useState(null);
+  const open = openedOn === key;
 
   return (
     <>
@@ -22,23 +25,24 @@ export default function Navbar() {
           <Logo />
 
           <div className="flex items-center gap-6">
-            <nav aria-label="Main" className="flex items-center max-lg:hidden">
-              {navLinks.filter((l) => l.to !== "/admin").map((l) => (
+            <nav aria-label="Main" className="flex items-center max-xl:hidden">
+              {navLinks.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.to === "/"} className={linkClass}>
                   {l.label}
                 </NavLink>
               ))}
+              <ProfileLink className={linkClass({ isActive: false })} />
             </nav>
 
             <Button to="/quote" size="sm" className="max-sm:hidden">Request a quote</Button>
 
             <button
               type="button"
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpenedOn(open ? null : key)}
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-11 w-11 items-center justify-center rounded border border-line lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded border border-line xl:hidden"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -48,13 +52,12 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <nav id="mobile-menu" aria-label="Mobile" className="wrap border-t border-line bg-white pb-5 lg:hidden">
-            {navLinks.filter((l) => l.to !== "/admin").map((l) => (
+          <nav id="mobile-menu" aria-label="Mobile" className="wrap border-t border-line bg-white pb-5 xl:hidden">
+            {navLinks.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 end={l.to === "/"}
-                onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `flex min-h-12 items-center border-b border-line text-base font-bold ${isActive ? "text-gold-700" : "text-ink"}`
                 }
@@ -62,7 +65,8 @@ export default function Navbar() {
                 {l.label}
               </NavLink>
             ))}
-            <Button to="/quote" onClick={() => setOpen(false)} className="mt-4 w-full">Request a quote</Button>
+            <ProfileLink onClick={() => setOpenedOn(null)} className="flex min-h-12 items-center border-b border-line text-base font-bold text-ink" />
+            <Button to="/quote" className="mt-4 w-full">Request a quote</Button>
           </nav>
         )}
       </header>

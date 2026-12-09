@@ -1,15 +1,11 @@
-import { useState } from "react";
 import { site } from "../../data/siteData";
 import PageHeader from "../../components/ui/PageHeader";
-import Field from "../../components/ui/Field";
-import Button from "../../components/ui/Button";
+import MessageForm from "../../components/ui/MessageForm";
 
 const label = "text-[13px] leading-[23px] text-muted";
 const value = "text-body";
 
 export default function ContactPage() {
-  const [sent, setSent] = useState(false);
-
   return (
     <>
       <PageHeader title="Let’s talk about your project">Our team will get back to you.</PageHeader>
@@ -28,18 +24,7 @@ export default function ContactPage() {
           </dl>
         </div>
 
-        <form
-          onSubmit={(e) => { e.preventDefault(); setSent(true); e.currentTarget.reset(); }}
-          className="space-y-6 self-start rounded-2xl bg-white p-8 shadow-card"
-        >
-          <h2 className="title-md">Send us a message</h2>
-          <Field label="Name" name="name" autoComplete="name" required />
-          <Field label="Email" name="email" type="email" autoComplete="email" required />
-          <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" />
-          <Field label="Message" as="textarea" name="message" className="[&_textarea]:min-h-[130px]" required />
-          <Button type="submit" className="w-full">Send message</Button>
-          {sent && <p role="status" className="text-[15px] leading-[26px] font-bold text-gold-700">Thank you. We will get back to you soon.</p>}
-        </form>
+        <MessageForm title="Send us a message" subject="Website message" />
       </section>
     </>
   );

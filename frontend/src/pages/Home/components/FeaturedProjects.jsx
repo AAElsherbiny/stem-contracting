@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getAllProjects } from "../../../data/projectsStore";
+import { useContent } from "../../../content/ContentContext";
 import SectionHead from "../../../components/ui/SectionHead";
 import ProjectCard from "../../../components/ui/ProjectCard";
 import CarouselControls from "../../../components/ui/CarouselControls";
@@ -8,13 +8,29 @@ import CarouselControls from "../../../components/ui/CarouselControls";
 const GAP = 24;
 
 export default function FeaturedProjects() {
-  const list = useMemo(getAllProjects, []);
+  const { projects: list } = useContent();
   const track = useRef(null);
   const [index, setIndex] = useState(0);
 
   const step = () => (track.current?.children[0]?.offsetWidth ?? 0) + GAP;
+  // With several cards in view, the last ones cannot scroll to the left edge.
+  const [visible, setVisible] = useState(1);
+  const positions = Math.max(1, list.length - visible + 1);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      const s = step();
+      if (s <= GAP) return;
+      setVisible(Math.max(1, Math.round((el.clientWidth + GAP) / s)));
+      setIndex(Math.round(el.scrollLeft / s));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [list.length]);
+
   const go = (i) => {
-    const n = (i + list.length) % list.length;
+    const n = (i + positions) % positions;
     track.current?.scrollTo({ left: n * step(), behavior: "smooth" });
     setIndex(n);
   };
@@ -22,6 +38,8 @@ export default function FeaturedProjects() {
     const s = step();
     if (s > GAP) setIndex(Math.round(track.current.scrollLeft / s));
   };
+
+  if (!list.length) return null;
 
   return (
     <section className="wrap section-y" aria-roledescription="carousel" aria-label="Featured projects">
@@ -43,15 +61,17 @@ export default function FeaturedProjects() {
         ))}
       </div>
 
-      <CarouselControls
-        count={list.length}
-        index={index}
-        onSelect={go}
-        onPrev={() => go(index - 1)}
-        onNext={() => go(index + 1)}
-        label="project"
-        className="mt-6"
-      />
+      {positions > 1 && (
+        <CarouselControls
+          count={positions}
+          index={Math.min(index, positions - 1)}
+          onSelect={go}
+          onPrev={() => go(index - 1)}
+          onNext={() => go(index + 1)}
+          label="project"
+          className="mt-6"
+        />
+      )}
     </section>
   );
 }

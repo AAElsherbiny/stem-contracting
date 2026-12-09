@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { categories } from "../../data/siteData";
-import { getAllProjects } from "../../data/projectsStore";
+import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
 import ProjectCard from "../../components/ui/ProjectCard";
 
 export default function ProjectsPage() {
-  const all = useMemo(getAllProjects, []);
+  const { projects: all } = useContent();
   const [filter, setFilter] = useState("All");
   const shown = filter === "All" ? all : all.filter((p) => p.category === filter);
 

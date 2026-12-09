@@ -1,24 +1,29 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getAllProjects } from "../../data/projectsStore";
+import { useContent } from "../../content/ContentContext";
 import Blueprint from "../../components/ui/Blueprint";
 import Button from "../../components/ui/Button";
 import CarouselControls from "../../components/ui/CarouselControls";
 import ProjectCard from "../../components/ui/ProjectCard";
+import { categoryVariant } from "../../data/siteData";
 import PlaceholderPage from "../PlaceholderPage";
 
 const VARIANTS = ["building", "tower", "school", "pylon", "interior", "solar"];
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
-  const all = useMemo(getAllProjects, []);
+  return <Detail key={id} id={id} />; // a new project starts at its first picture
+}
+
+function Detail({ id }) {
+  const { projects: all } = useContent();
   const p = all.find((x) => x.id === id);
   const [i, setI] = useState(0);
 
   if (!p) return <PlaceholderPage title="Project not found" notFound />;
 
   // Uploaded photos if any; otherwise three drawings starting with the project's own.
-  const start = VARIANTS.indexOf(p.variant);
+  const start = VARIANTS.indexOf(categoryVariant[p.category] ?? "building");
   const slides = p.photos?.length
     ? p.photos.map((photo) => ({ photo }))
     : [0, 1, 2].map((k) => ({ variant: VARIANTS[(start + k) % VARIANTS.length] }));
@@ -54,8 +59,8 @@ export default function ProjectDetailPage() {
       <section className="wrap grid gap-10 py-12 lg:grid-cols-2 lg:gap-[72px] lg:py-[104px]">
         <div>
           <h2 className="title-lg">Overview</h2>
-          <p className="text-body mt-4 text-muted">{p.overview ?? p.text}</p>
-          <p className="text-body mt-4 font-bold">Scope of work: {p.text}</p>
+          <p className="text-body mt-4 text-muted">{p.overview || p.text}</p>
+          {p.overview && p.text && <p className="text-body mt-4 font-bold">Scope of work: {p.text}</p>}
           {p.highlights?.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {p.highlights.map((h) => (

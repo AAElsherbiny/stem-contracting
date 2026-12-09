@@ -1,0 +1,24 @@
+there are some glitchs i need u to fix 
+    * admin panel:
+    1. divide it into pages home to edit home projects to edit projects etc
+    2. i cannot change more than 1 picture from the home slider the upload is so bad i can only apply 1 pic and only 1 out of three is changed
+    3. i dont want the number of slider photos to be constant 3 i want it to vary according to the number of photos i uploaded 
+    4. i want editing the photos i uploaded in home slider to be easier i want to see all the uploaded photos and be able to remove / add easy
+    5. in home slider, only put the line drawing if there is no uploaded picture, remove the option to use line drawings
+    6. in new projects do not making upload picture optional, i want to see all the uploaded photos and be able to remove / add easy
+    7. i want to see all the uploaded projects and be able to remove / add / edit them easy
+    
+    * home page:
+    1. (48 Projects delivered 1,200+ Units completed 35 Clients served 5 Years since 2021) add option in admin panel to hide / show this bar and edit it
+    2. i want to be able to edit the 2 pictures in our story section from admin panel
+
+    * in folder data, make subfolder where i will store all needed pictures in thier corresponding folder
+        ex: data/homepage/home_slider/1.png , data/homepage/our_stroy/1.png 2.png , data/ptoject/project_name/1.png etc 
+
+    * in top bar add "stem profile" which opens the pdf in data/stem_profile
+
+    * instead of the drawn lines logo, put the logo from data/logo/
+
+    * take all needed data from stem-contracting-old (the visison and mission texts do not take the photos or pdfs)
+
+    * finish the about us page
