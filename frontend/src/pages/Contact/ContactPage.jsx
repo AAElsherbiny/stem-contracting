@@ -1,4 +1,4 @@
-import { site } from "../../data/siteData";
+import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
 import MessageForm from "../../components/ui/MessageForm";
 
@@ -6,6 +6,8 @@ const label = "text-[13px] leading-[23px] text-muted";
 const value = "text-body";
 
 export default function ContactPage() {
+  const { site: apiSite } = useContent();
+  const site = apiSite || {};
   return (
     <>
       <PageHeader title="Let’s talk about your project">Our team will get back to you.</PageHeader>

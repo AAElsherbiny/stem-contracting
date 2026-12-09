@@ -1,8 +1,16 @@
 import { Link } from "react-router-dom";
-import { services } from "../../../data/siteData";
+import { useContent } from "../../../content/ContentContext";
 import SectionHead from "../../../components/ui/SectionHead";
 
 export default function WhatWeDo() {
+  const { services: apiServices } = useContent();
+  const groups = [...(apiServices || []).reduce((result, service) => {
+      const group = result.get(service.category) || { title: service.category, items: [] };
+      group.items.push(service.name);
+      result.set(service.category, group);
+      return result;
+    }, new Map()).values()];
+
   return (
     <section className="bg-cream-50">
       <div className="wrap section-y">
@@ -11,7 +19,8 @@ export default function WhatWeDo() {
         </SectionHead>
 
         <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-[72px]">
-          {services.map((group) => (
+          {!groups.length && <p className="text-body text-muted">No services are available yet.</p>}
+          {groups.map((group) => (
             <div key={group.title}>
               <h3 className="title-sm">{group.title}</h3>
               <ul className="mt-4 border-t border-line">

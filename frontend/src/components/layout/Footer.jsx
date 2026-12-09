@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
-import { site, navLinks } from "../../data/siteData";
+import { navLinks } from "../../data/siteData";
+import { useContent } from "../../content/ContentContext";
 import Logo from "../ui/Logo";
 
 const linkClass = "flex h-9 items-center text-[15px] leading-[26px] text-muted hover:text-ink hover:underline";
 const headingClass = "mb-4 text-base leading-[22px] font-bold tracking-[-0.01em]";
 
 export default function Footer() {
+  const { site: apiSite } = useContent();
+  const site = apiSite || {};
   return (
     <>
     <footer className="border-t border-line bg-cream-50">
@@ -49,7 +52,7 @@ export default function Footer() {
         <div className="wrap flex h-[34px] items-center justify-between gap-4">
           <span className="opacity-85 max-sm:hidden">{site.address}</span>
           <span className="ml-auto">
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-gold-500">{site.phone}</a>
+            <a href={site.phone ? `tel:${site.phone.replace(/\s/g, "")}` : undefined} className="hover:text-gold-500">{site.phone}</a>
             {" · "}
             <a href={`mailto:${site.email}`} className="hover:text-gold-500">{site.email}</a>
           </span>

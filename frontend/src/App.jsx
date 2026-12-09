@@ -10,6 +10,8 @@ import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminHome from "./pages/Admin/AdminHome";
 import AdminProjects from "./pages/Admin/AdminProjects";
 import AdminProjectForm from "./pages/Admin/AdminProjectForm";
+import AdminLogin from "./pages/Admin/AdminLogin";
+import AdminGuard from "./pages/Admin/AdminGuard";
 import AboutPage from "./pages/About/AboutPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
@@ -24,12 +26,15 @@ export default function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/profile" element={<PlaceholderPage title="STEM Profile" />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="home" replace />} />
-          <Route path="home" element={<AdminHome />} />
-          <Route path="projects" element={<AdminProjects />} />
-          <Route path="projects/new" element={<AdminProjectForm key="new" />} />
-          <Route path="projects/:id" element={<AdminProjectForm />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route element={<AdminGuard />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="home" replace />} />
+            <Route path="home" element={<AdminHome />} />
+            <Route path="projects" element={<AdminProjects />} />
+            <Route path="projects/new" element={<AdminProjectForm key="new" />} />
+            <Route path="projects/:id" element={<AdminProjectForm />} />
+          </Route>
         </Route>
         <Route path="/quote" element={<QuotePage />} />
         <Route path="*" element={<PlaceholderPage title="Page not found" notFound />} />

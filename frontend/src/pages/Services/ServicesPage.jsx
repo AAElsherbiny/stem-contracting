@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { services, serviceDetails } from "../../data/siteData";
+import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
 import Blueprint from "../../components/ui/Blueprint";
 import Button from "../../components/ui/Button";
@@ -12,11 +12,27 @@ export default function ServicesPage() {
 }
 
 function Services() {
+  const { services: apiServices } = useContent();
+  const groups = useMemo(() => {
+    const grouped = new Map();
+    for (const service of apiServices) {
+      if (!grouped.has(service.category)) {
+        const id = service.category.toLowerCase().includes("electrical") ? "electrical" : "civil";
+        grouped.set(service.category, { id, title: service.category, variant: id === "electrical" ? "pylon" : "building", items: [] });
+      }
+      grouped.get(service.category).items.push(service.name);
+    }
+    return [...grouped.values()];
+  }, [apiServices]);
   const [params] = useSearchParams();
   const [sel, setSel] = useState(() => {
-    const group = services.find((g) => g.id === params.get("group")) ?? services[0];
-    return { group, item: group.items[0] };
+    const group = groups.find((g) => g.id === params.get("group")) ?? groups[0];
+    return { group, item: group?.items[0] };
   });
+
+  // Keep selection valid if the API catalog changes after the page mounts.
+  const selected = groups.find((group) => group.id === sel.group?.id) ?? groups[0];
+  const selectedItem = selected?.items.includes(sel.item) ? sel.item : selected?.items[0];
 
   return (
     <>
@@ -24,12 +40,13 @@ function Services() {
 
       <section className="wrap grid gap-10 py-12 lg:grid-cols-[480fr_672fr] lg:gap-12 lg:py-[104px]">
         <div className="space-y-6">
-          {services.map((group) => (
+          {!groups.length && <p className="text-body text-muted">No services are available yet.</p>}
+          {groups.map((group) => (
             <div key={group.title}>
               <h2 className="mb-2 text-[13px] leading-[18px] font-bold tracking-[0.02em] text-muted">{group.title}</h2>
               <ul>
                 {group.items.map((item) => {
-                  const active = sel.item === item;
+                  const active = selected?.id === group.id && selectedItem === item;
                   return (
                     <li key={item}>
                       <button
@@ -52,15 +69,15 @@ function Services() {
           ))}
         </div>
 
-        <article aria-live="polite" className="self-start overflow-hidden rounded-2xl bg-white shadow-card">
+        {selected && <article aria-live="polite" className="self-start overflow-hidden rounded-2xl bg-white shadow-card">
           <Blueprint variant={sel.group.variant} label={sel.group.title} className="aspect-[672/378] w-full" />
           <div className="p-8">
-            <p className="text-[13px] leading-[23px] font-bold text-gold-700">{sel.group.title}</p>
-            <h2 className="title-lg mt-1">{sel.item}</h2>
-            {serviceDetails[sel.item] && <p className="text-body mt-4 text-muted">{serviceDetails[sel.item]}</p>}
+            <p className="text-[13px] leading-[23px] font-bold text-gold-700">{selected?.title}</p>
+            <h2 className="title-lg mt-1">{selectedItem}</h2>
+            {apiServices?.find((service) => service.name === selectedItem)?.description && <p className="text-body mt-4 text-muted">{apiServices.find((service) => service.name === selectedItem).description}</p>}
             <Button to="/quote" className="mt-6">Request a quote</Button>
           </div>
-        </article>
+        </article>}
       </section>
 
       <CtaBanner />

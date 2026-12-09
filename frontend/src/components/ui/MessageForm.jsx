@@ -1,20 +1,40 @@
-import { useState } from "react";
-import { site } from "../../data/siteData";
+import { useEffect, useState } from "react";
+import { listServices, submitInquiry } from "../../api/inquiries";
 import Field from "./Field";
 import Button from "./Button";
 
-// There is no mail server, so the message is handed to the visitor's own email app.
+// The form owns input and feedback; API transport lives in src/api.
 export default function MessageForm({ title, subject, messageLabel = "Message", className = "" }) {
-  const [opened, setOpened] = useState(false);
+  const [services, setServices] = useState([]);
+  const [serviceError, setServiceError] = useState("");
+  const [status, setStatus] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [busy, setBusy] = useState(false);
 
-  function onSubmit(e) {
+  useEffect(() => {
+    let active = true;
+    listServices().then((items) => { if (active) setServices(items); })
+      .catch(() => { if (active) setServiceError("Services could not be loaded. Please reload and try again."); });
+    return () => { active = false; };
+  }, []);
+
+  async function onSubmit(e) {
     e.preventDefault();
-    const { name, email, phone, message } = Object.fromEntries(new FormData(e.currentTarget));
-    const body = [message, "", `Name: ${name}`, `Email: ${email}`, phone && `Phone: ${phone}`]
-      .filter((line) => line !== "")
-      .join("\r\n");
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`${subject} from ${name}`)}&body=${encodeURIComponent(body)}`;
-    setOpened(true);
+    const form = e.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    setBusy(true);
+    setStatus("");
+    setFieldErrors({});
+    try {
+      await submitInquiry({ ...values, website: "" });
+      setStatus("Your request was sent. Our team will contact you soon.");
+      form.reset();
+    } catch (error) {
+      setFieldErrors(error.fields || {});
+      setStatus(error.message || "Your request could not be sent. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -22,12 +42,17 @@ export default function MessageForm({ title, subject, messageLabel = "Message", 
       <h2 className="title-md">{title}</h2>
       <Field label="Name" name="name" autoComplete="name" required />
       <Field label="Email" name="email" type="email" autoComplete="email" required />
-      <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" />
+      <Field label="Phone" name="phone" type="tel" autoComplete="tel" required />
+      <Field label="Service" name="serviceType" as="select" required disabled={!services.length || busy}>
+        <option value="">{serviceError ? "Services unavailable" : "Choose a service"}</option>
+        {services.map((service) => <option key={service.id} value={service.name}>{service.name}</option>)}
+      </Field>
       <Field label={messageLabel} as="textarea" name="message" className="[&_textarea]:min-h-[130px]" required />
-      <Button type="submit" className="w-full">Open in email app</Button>
-      <p role="status" className="text-[15px] leading-[26px] font-bold text-gold-700">
-        {opened && `Press send in your email app to finish. If nothing opened, write to ${site.email} or call ${site.phone}.`}
-      </p>
+      <input type="text" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute -left-[10000px]" />
+      <Button type="submit" disabled={busy || !services.length} className="w-full">{busy ? "Sending…" : "Send request"}</Button>
+      {Object.entries(fieldErrors).map(([field, message]) => <p key={field} role="alert" className="text-sm text-red-700">{message}</p>)}
+      {serviceError && <p role="alert" className="text-sm text-red-700">{serviceError}</p>}
+      <p role="status" aria-live="polite" className="text-[15px] leading-[26px] font-bold text-gold-700">{status}</p>
     </form>
   );
 }

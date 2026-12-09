@@ -8,6 +8,7 @@ import useSave from "./useSave";
 
 export default function AdminProjects() {
   const { projects } = useContent();
+  const editableProjects = projects.filter((project) => project.editable);
   const { save, busy, status } = useSave();
 
   function remove(p) {
@@ -19,14 +20,14 @@ export default function AdminProjects() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="title-md">All projects ({projects.length})</h2>
+        <h2 className="title-md">Managed projects ({editableProjects.length})</h2>
         <Button to="/admin/projects/new">+ New project</Button>
       </div>
       <Status busy={busy} status={status} />
 
-      {projects.length ? (
+      {editableProjects.length ? (
         <ul className="mt-4 divide-y divide-line rounded border border-line">
-          {projects.map((p) => (
+          {editableProjects.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-4 p-4">
               <Blueprint variant={categoryVariant[p.category]} photo={p.photos[0]} label={p.title} className="h-16 w-24 rounded" />
               <div className="min-w-40 flex-1">

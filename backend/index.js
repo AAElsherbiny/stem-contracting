@@ -1,45 +1,45 @@
 require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
+const { loadConfig } = require('./config/env');
+const logger = require('./utils/logger');
 const connectDB = require('./config/db');
-const errorHandler = require('./middleware/errorHandler');
-const ensureBody = require('./middleware/ensureBody');
-const path = require('path');
+const { createApp } = require('./app');
 
-const app = express();
+let config;
+try {
+  config = loadConfig();
+} catch (error) {
+  logger.error('Invalid server configuration', { error: error.message, code: error.code });
+  process.exit(1);
+}
 
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',');
-
-// Behind a hosting proxy, set TRUST_PROXY=1 so rate limiting sees the real client IP.
-app.set('trust proxy', Number(process.env.TRUST_PROXY) || false);
-
-app.use(cors({ origin: allowedOrigins }));
-app.use(express.json());
-app.use(ensureBody);
-
-const projectsRoutes = require('./routes/projects');
-app.use('/api/projects', projectsRoutes);
-
-const servicesRoutes = require('./routes/services');
-const inquiriesRoutes = require('./routes/inquiries');
-app.use('/api/services', servicesRoutes);
-app.use('/api/inquiries', inquiriesRoutes);
-
-const companyRoutes = require('./routes/company');
-app.use('/api/company', companyRoutes);
-
-app.use('/images', express.static(path.join(__dirname, 'public/images')));
-
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+const app = createApp({
+  allowedOrigins: config.allowedOrigins,
+  trustProxy: config.trustProxy,
 });
 
-app.use(errorHandler);
+app.listen(config.port, () => {
+  logger.info('Server started', { port: config.port });
+});
 
-const PORT = process.env.PORT || 5000;
+async function connectWithRetry() {
+  if (!config.mongodbUri) {
+    logger.warn('MONGODB_URI is not set; inquiry and content storage are unavailable.');
+    return;
+  }
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  let delayMs = 1000;
+  while (true) {
+    try {
+      await connectDB();
+      return;
+    } catch (error) {
+      logger.error('MongoDB connection failed; retrying', { error: error.message, retryInMs: delayMs });
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      delayMs = Math.min(delayMs * 2, 30000);
+    }
+  }
+}
+
+connectWithRetry().catch((error) => {
+  logger.error('Database connection monitor failed', { error: error.message });
 });

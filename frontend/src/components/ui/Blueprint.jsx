@@ -56,7 +56,7 @@ const shapes = {
 
 const skyline = [96, 159, 99, 162, 102, 165, 105, 168]; // x-offset-free bar heights from the Figma skyline
 
-export default function Blueprint({ variant = "building", label = "Sample drawing", photo, className = "" }) {
+export default function Blueprint({ variant = "building", label = "Illustration", photo, className = "" }) {
   if (photo) {
     return <img src={photo} alt={label} className={`block object-cover ${className}`} />;
   }

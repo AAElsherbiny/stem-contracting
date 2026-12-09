@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
-import Blueprint from "../../components/ui/Blueprint";
 import Button from "../../components/ui/Button";
 import CarouselControls from "../../components/ui/CarouselControls";
 import ProjectCard from "../../components/ui/ProjectCard";
 import { categoryVariant } from "../../data/siteData";
 import PlaceholderPage from "../PlaceholderPage";
-
-const VARIANTS = ["building", "tower", "school", "pylon", "interior", "solar"];
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -22,11 +19,7 @@ function Detail({ id }) {
 
   if (!p) return <PlaceholderPage title="Project not found" notFound />;
 
-  // Uploaded photos if any; otherwise three drawings starting with the project's own.
-  const start = VARIANTS.indexOf(categoryVariant[p.category] ?? "building");
-  const slides = p.photos?.length
-    ? p.photos.map((photo) => ({ photo }))
-    : [0, 1, 2].map((k) => ({ variant: VARIANTS[(start + k) % VARIANTS.length] }));
+  const slides = (p.photos || []).map((photo) => ({ photo }));
   const n = slides.length;
   const s = slides[i % n];
   const rows = [["Client", p.client], ["Location", p.place], ["Type", p.category], ["Duration", p.duration]].filter(([, v]) => v);
@@ -39,13 +32,10 @@ function Detail({ id }) {
         <h1 className="title-page mt-4">{p.title}</h1>
         <p className="text-body mt-2 text-muted">{p.category}{p.place && ` · ${p.place}`}</p>
 
-        <div className="relative mt-8 aspect-video overflow-hidden rounded-2xl">
-          <Blueprint variant={s.variant} photo={s.photo} label={`${p.title} view ${i + 1}`} className="h-full w-full" />
-          {!s.photo && (
-            <span className="absolute bottom-2 left-2 bg-white px-2 text-[11px] leading-[19px] font-bold text-muted">Sample drawing</span>
-          )}
-        </div>
-        <CarouselControls
+        {slides.length > 0 && <div className="relative mt-8 aspect-video overflow-hidden rounded-2xl">
+          <img src={s.photo} alt={`${p.title} view ${i + 1}`} className="h-full w-full object-cover" />
+        </div>}
+        {slides.length > 1 && <CarouselControls
           count={n}
           index={i % n}
           onSelect={setI}
@@ -53,7 +43,7 @@ function Detail({ id }) {
           onNext={() => setI((i + 1) % n)}
           label="image"
           className="mt-6"
-        />
+        />}
       </section>
 
       <section className="wrap grid gap-10 py-12 lg:grid-cols-2 lg:gap-[72px] lg:py-[104px]">

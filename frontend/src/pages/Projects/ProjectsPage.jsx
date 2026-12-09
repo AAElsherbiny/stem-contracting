@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { categories } from "../../data/siteData";
 import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
 import ProjectCard from "../../components/ui/ProjectCard";
@@ -7,6 +6,7 @@ import ProjectCard from "../../components/ui/ProjectCard";
 export default function ProjectsPage() {
   const { projects: all } = useContent();
   const [filter, setFilter] = useState("All");
+  const categories = ["All", ...new Set(all.map((project) => project.category).filter(Boolean))];
   const shown = filter === "All" ? all : all.filter((p) => p.category === filter);
 
   return (

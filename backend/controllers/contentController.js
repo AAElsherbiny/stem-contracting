@@ -1,0 +1,25 @@
+const contentService = require('../services/contentService');
+
+async function get(req, res) { res.json(await contentService.getPublicContent(req)); }
+async function stats(req, res) { await contentService.saveStats(req.body); res.json({ ok: true }); }
+async function sliderUpload(req, res) { await contentService.uploadAsset(req, { type: 'slider' }); res.json({ ok: true }); }
+async function sliderRemove(req, res) { await contentService.removeAsset(req.params.id, { type: 'slider' }); res.json({ ok: true }); }
+async function storyUpload(req, res) {
+  if (!['1', '2'].includes(req.params.slot)) return res.status(400).json({ success: false, message: 'Story slot must be 1 or 2.' });
+  await contentService.uploadAsset(req, { type: 'story', number: Number(req.params.slot) }); res.json({ ok: true });
+}
+async function storyRemove(req, res) {
+  if (!['1', '2'].includes(req.params.slot)) return res.status(400).json({ success: false, message: 'Story slot must be 1 or 2.' });
+  await contentService.removeAsset(req.params.id, { type: 'story', number: Number(req.params.slot) }); res.json({ ok: true });
+}
+async function projectCreate(req, res) { res.status(201).json(await contentService.createProject(req.body)); }
+async function projectUpdate(req, res) { res.json(await contentService.updateProject(req.params.slug, req.body)); }
+async function projectDelete(req, res) { await contentService.deleteProject(req.params.slug); res.json({ ok: true }); }
+async function projectPhotoAdd(req, res) { await contentService.uploadAsset(req, { type: 'project', slug: req.params.slug }); res.json({ ok: true }); }
+async function projectPhotoRemove(req, res) {
+  await contentService.removeAsset(req.params.id, { type: 'project', slug: req.params.slug, req });
+  res.json({ ok: true });
+}
+async function media(req, res) { await contentService.serveMedia(req.params.id, res); }
+
+module.exports = { get, stats, sliderUpload, sliderRemove, storyUpload, storyRemove, projectCreate, projectUpdate, projectDelete, projectPhotoAdd, projectPhotoRemove, media };

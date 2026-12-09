@@ -1,6 +1,8 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
+import Button from "../../components/ui/Button";
+import { clearAdminToken } from "../../api/adminSession";
 
 const tabs = [
   { to: "/admin/home", label: "Home page" },
@@ -8,11 +10,17 @@ const tabs = [
 ];
 
 export default function AdminLayout() {
+  const navigate = useNavigate();
   const { editable } = useContent();
+
+  function signOut() {
+    clearAdminToken();
+    navigate("/admin/login", { replace: true });
+  }
 
   return (
     <>
-      <PageHeader title="Admin">Changes are saved as files in the data folder. A login is still needed before this is used live.</PageHeader>
+      <PageHeader title="Admin">Edit site content stored by the backend.</PageHeader>
 
       <nav aria-label="Admin sections" className="border-b border-line">
         <div className="wrap flex gap-2">
@@ -28,10 +36,11 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </div>
+        <div className="wrap flex justify-end pb-3"><Button variant="outline" size="sm" onClick={signOut}>Sign out</Button></div>
       </nav>
 
       <div className="wrap py-12">
-        {editable ? <Outlet /> : <p className="text-body text-muted">Editing is available only when the site runs with <code>npm run dev</code> or <code>npm run preview</code>.</p>}
+        {editable ? <Outlet /> : <p role="alert" className="text-body text-muted">Content editing needs MongoDB and an initial content import. Set <code>MONGODB_URI</code>, run <code>make import-content</code> once from the project root, then sign in again.</p>}
       </div>
     </>
   );

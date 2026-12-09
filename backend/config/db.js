@@ -1,20 +1,20 @@
 const mongoose = require('mongoose');
+const logger = require('../utils/logger');
 
 // Fail fast instead of waiting when the database is not connected.
 mongoose.set('bufferCommands', false);
 
 async function connectDB() {
   if (!process.env.MONGODB_URI) {
-    console.warn('MONGODB_URI is not set. Starting without a database; saving inquiries will fail.');
+    logger.warn('MONGODB_URI is not set; inquiry storage is unavailable.');
     return;
   }
 
   try {
     await mongoose.connect(process.env.MONGODB_URI);
-    console.log('MongoDB connected');
+    logger.info('MongoDB connected');
   } catch (error) {
-    console.error('MongoDB connection failed:', error.message);
-    process.exit(1);
+    throw new Error(`MongoDB connection failed: ${error.message}`, { cause: error });
   }
 }
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { categories } from "../../data/siteData";
 import { useContent } from "../../content/ContentContext";
 import { addProjectPhotos, createProject, deleteProject, removeProjectPhoto, updateProject } from "../../content/api";
 import Field from "../../components/ui/Field";
@@ -12,7 +11,7 @@ import useSave from "./useSave";
 export default function AdminProjectForm() {
   const { id } = useParams();
   const { projects } = useContent();
-  const project = projects.find((p) => p.id === id);
+  const project = projects.find((p) => p.id === id && p.editable);
 
   if (id && !project) {
     return <p className="text-body">Project not found. <Link to="/admin/projects" className="font-bold underline">Back to all projects</Link></p>;
@@ -92,10 +91,7 @@ function Form({ project }) {
 
       <Field label="Project name" name="title" defaultValue={project?.title} required />
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Type" as="select" name="category" defaultValue={project?.category}>
-          {/* keeps a hand-written type instead of silently replacing it */}
-          {[...new Set([...categories.slice(1), project?.category].filter(Boolean))].map((c) => <option key={c}>{c}</option>)}
-        </Field>
+        <Field label="Category" name="category" defaultValue={project?.category} />
         <Field label="Duration" name="duration" defaultValue={project?.duration} placeholder="e.g. 8 months" />
         <Field label="Client" name="client" defaultValue={project?.client} />
         <Field label="Location" name="place" defaultValue={project?.place} />

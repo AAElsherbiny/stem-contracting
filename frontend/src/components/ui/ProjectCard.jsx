@@ -6,13 +6,8 @@ export default function ProjectCard({ project: p, className = "" }) {
   const photo = p.photos?.[0];
   return (
     <article className={`relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white ${className}`}>
-      <div className="relative aspect-[3/2]">
-        <Blueprint variant={categoryVariant[p.category]} photo={photo} label={photo ? p.title : `${p.title} drawing`} className="h-full w-full" />
-        {!photo && (
-          <span className="absolute bottom-2 left-2 bg-white px-2 text-[11px] leading-[19px] font-bold text-muted">
-            Sample drawing
-          </span>
-        )}
+      <div className="relative aspect-[3/2] bg-cream-50">
+        {photo && <Blueprint variant={categoryVariant[p.category] || "building"} photo={photo} label={p.title} className="h-full w-full" />}
       </div>
       <div className="flex flex-1 flex-col px-6 pt-6 pb-[25px]">
         <p className="text-[13px] leading-[23px] font-bold text-gold-700">{p.category}{p.place && ` · ${p.place}`}</p>

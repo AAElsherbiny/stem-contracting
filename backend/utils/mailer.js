@@ -1,5 +1,13 @@
 const nodemailer = require('nodemailer');
 
+function isConfigured() {
+  const hasValue = (key) => Boolean(process.env[key]?.trim());
+  return Boolean(
+    hasValue('SMTP_HOST') && hasValue('SMTP_PORT') && hasValue('SMTP_USER') &&
+    hasValue('SMTP_PASS') && hasValue('MAIL_FROM') && hasValue('COMPANY_EMAIL')
+  );
+}
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT),
@@ -30,4 +38,4 @@ function sendInquiryNotification(inquiry) {
   });
 }
 
-module.exports = { sendInquiryNotification };
+module.exports = { sendInquiryNotification, isConfigured };

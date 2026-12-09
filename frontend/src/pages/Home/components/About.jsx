@@ -1,10 +1,9 @@
-import { about } from "../../../data/siteData";
 import Button from "../../../components/ui/Button";
 import { useContent } from "../../../content/ContentContext";
 import Blueprint from "../../../components/ui/Blueprint";
 
 export default function About() {
-  const { story } = useContent();
+  const { story, company } = useContent();
 
   return (
     <section className="wrap section-y grid items-center gap-12 lg:grid-cols-2 lg:gap-[72px]">
@@ -16,9 +15,9 @@ export default function About() {
       </div>
 
       <div>
-        <h2 className="title-xl">{about.title}</h2>
-        <p className="text-body mt-4 text-muted">{about.p1}</p>
-        <p className="text-body mt-4 text-muted">{about.p2}</p>
+        <h2 className="title-xl">{company.name || "About us"}</h2>
+        {company.story && <p className="text-body mt-4 text-muted">{company.story}</p>}
+        {company.vision && <p className="text-body mt-4 text-muted">{company.vision}</p>}
         <Button to="/about" variant="outline" className="mt-8">Our story</Button>
       </div>
     </section>
