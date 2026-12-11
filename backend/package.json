@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "predev": "bash ../scripts/clean-dev-ports.sh backend",
     "dev": "nodemon index.js",
     "start": "node index.js",
     "test": "node --test",

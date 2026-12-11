@@ -18,6 +18,7 @@ install:
 	npm --prefix frontend install
 
 dev:
+	@./scripts/clean-dev-ports.sh all
 	@set -m; \
 		npm --prefix backend run dev & backend_pid=$$!; \
 		npm --prefix frontend run dev & frontend_pid=$$!; \
@@ -33,9 +34,11 @@ run: dev
 start: dev
 
 backend:
+	@./scripts/clean-dev-ports.sh backend
 	npm --prefix backend run dev
 
 frontend:
+	@./scripts/clean-dev-ports.sh frontend
 	npm --prefix frontend run dev
 
 test:

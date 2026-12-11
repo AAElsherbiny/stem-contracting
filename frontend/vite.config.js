@@ -20,6 +20,6 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { proxy: { ...backendProxy, ...apiProxy } },
+  server: { port: 5173, strictPort: true, proxy: { ...backendProxy, ...apiProxy } },
   preview: { proxy: { ...backendProxy, ...apiProxy } },
 });
