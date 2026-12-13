@@ -63,8 +63,8 @@ export default function AboutPage() {
         </section>
       )}
 
-      <section className="bg-ink px-4 py-16 text-center text-white">
-        <h2 className="title-lg text-white">{company.tagline || company.name}</h2>
+      <section className="bg-cream-100 px-4 py-16 text-center">
+        <h2 className="title-xl">{company.tagline || company.name}</h2>
         <Button to="/contact" className="mt-8">Contact us</Button>
       </section>
     </>
