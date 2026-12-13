@@ -8,6 +8,8 @@ import PhotoGrid, { checkFiles } from "./PhotoGrid";
 import Status from "./Status";
 import useSave from "./useSave";
 
+const NEW_CATEGORY = "__new__";
+
 export default function AdminProjectForm() {
   const { id } = useParams();
   const { projects } = useContent();
@@ -25,6 +27,11 @@ function Form({ project }) {
   const { save, busy, status, setStatus } = useSave();
   const [added, setAdded] = useState([]); // { file, url }
   const [removed, setRemoved] = useState([]); // saved photo URLs
+
+  const { projects } = useContent();
+  const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))].sort();
+  const [category, setCategory] = useState(project?.category ?? categories[0] ?? NEW_CATEGORY);
+  const addingCategory = category === NEW_CATEGORY;
 
   const kept = (project?.photos ?? []).filter((url) => !removed.includes(url));
   const photos = [...kept, ...added.map((a) => a.url)];
@@ -91,7 +98,13 @@ function Form({ project }) {
 
       <Field label="Project name" name="title" defaultValue={project?.title} required />
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Category" name="category" defaultValue={project?.category} />
+        <div className="space-y-3">
+          <Field label="Category" as="select" name={addingCategory ? undefined : "category"} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            <option value={NEW_CATEGORY}>+ Add new category…</option>
+          </Field>
+          {addingCategory && <Field label="New category name" name="category" maxLength={100} required autoFocus />}
+        </div>
         <Field label="Duration" name="duration" defaultValue={project?.duration} placeholder="e.g. 8 months" />
         <Field label="Client" name="client" defaultValue={project?.client} />
         <Field label="Location" name="place" defaultValue={project?.place} />
