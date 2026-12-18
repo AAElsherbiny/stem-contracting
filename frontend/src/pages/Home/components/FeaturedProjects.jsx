@@ -8,15 +8,7 @@ import CarouselControls from "../../../components/ui/CarouselControls";
 const GAP = 24;
 
 export default function FeaturedProjects() {
-  const { projects, copy = {} } = useContent();
-  const order = copy.projectOrder || [];
-  const list = order.length
-    ? [...projects].sort((a, b) => {
-      const ai = order.indexOf(a.id);
-      const bi = order.indexOf(b.id);
-      return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi);
-    })
-    : projects;
+  const { projects: list, copy = {} } = useContent();
   const track = useRef(null);
   const [index, setIndex] = useState(0);
 

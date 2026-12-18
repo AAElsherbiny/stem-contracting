@@ -2,6 +2,12 @@ import { getAdminToken, hasAdminSession } from "../api/adminSession";
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || "/backend-api").replace(/\/$/, "");
 
+// The order saved in the admin panel. Projects added since then come last.
+function inSavedOrder(projects, order = []) {
+  const place = ({ id }) => (order.includes(id) ? order.indexOf(id) : order.length);
+  return [...projects].sort((a, b) => place(a) - place(b));
+}
+
 export async function loadContent() {
   const [contentResponse, servicesResponse] = await Promise.all([
     fetch(`${apiBase}/content`, { cache: "no-store", signal: AbortSignal.timeout(6000) }),
@@ -12,6 +18,7 @@ export async function loadContent() {
   const company = content.company;
   return {
     ...content,
+    projects: inSavedOrder(content.projects, content.copy?.projectOrder),
     services,
     company,
     site: {

@@ -12,12 +12,12 @@ function normalize(input = {}) {
   };
 }
 
-function validate({ name, email, phone, serviceType, message }) {
+async function validate({ name, email, phone, serviceType, message }) {
   const errors = {};
   if (name.length < 2) errors.name = 'Please enter your full name.';
   if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = 'Please enter a valid email, for example name@company.com.';
   if (phone.replace(/\D/g, '').length < 8) errors.phone = 'Please enter a valid phone number.';
-  if (!servicesService.hasName(serviceType)) errors.serviceType = 'Please choose a service from the list.';
+  if (!(await servicesService.hasName(serviceType))) errors.serviceType = 'Please choose a service from the list.';
   if (message.length < 10) errors.message = 'Please write at least 10 characters.';
   return errors;
 }

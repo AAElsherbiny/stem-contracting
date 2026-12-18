@@ -21,7 +21,7 @@ The site uses one MongoDB database, hosted on MongoDB Atlas. The connection stri
 | `overview`, `highlights` | Optional extra text for the project page |
 | `photos` | IDs of files in `siteMedia`, with the cover first |
 | `country`, `type`, `featured` | Only used by the filters of `/api/projects`. They cannot be edited in the admin panel. |
-| `createdAt` | Sets the order on the site, newest first |
+| `createdAt` | Sets the order on the site, newest first, until an order is saved in the admin panel |
 
 ### `sitecontents`
 
@@ -32,6 +32,11 @@ The site uses one MongoDB database, hosted on MongoDB Atlas. The connection stri
 | `story` | Two photo IDs, large then small. `null` means no photo. |
 | `stats` | `visible`, and `items` with a `value` and `label` each |
 | `logo`, `profile` | File IDs of the logo and the company profile |
+| `services` | Every service, in order. Filled from `backend/data/services.js` the first time the site runs. |
+| `serviceCategoryPhotos` | Photo ID list for each category name. Only the first photo is shown. |
+| `company` | Company and contact details. Replaces `backend/data/company.js` once saved. |
+| `copy` | Changed headings and texts, and `projectOrder` |
+| `steps` | "How we work" steps. Not shown on the site at the moment. |
 
 ### `inquiries`
 
@@ -39,7 +44,7 @@ The site uses one MongoDB database, hosted on MongoDB Atlas. The connection stri
 
 ## Logo and company profile
 
-The admin panel cannot upload these. To change one, upload the file to the `siteMedia` GridFS bucket with its type in `metadata.contentType`, such as `image/png` or `application/pdf`, then put the new file's ID in `logo` or `profile` as text.
+Change these in the admin panel: the logo in the **Home page** tab, and the PDF in the **STEM Profile** tab. The old file is deleted.
 
 ## Deleting data
 

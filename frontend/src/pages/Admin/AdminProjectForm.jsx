@@ -5,7 +5,8 @@ import { addProjectPhotos, createProject, deleteProject, removeProjectPhoto, upd
 import Field from "../../components/ui/Field";
 import Button from "../../components/ui/Button";
 import PhotoGrid, { checkFiles } from "./PhotoGrid";
-import Status from "./Status";
+import PageHeader from "../../components/ui/PageHeader";
+import Section, { SaveBar, narrow } from "./Section";
 import useSave from "./useSave";
 
 const NEW_CATEGORY = "__new__";
@@ -16,7 +17,7 @@ export default function AdminProjectForm() {
   const project = projects.find((p) => p.id === id && p.editable);
 
   if (id && !project) {
-    return <p className="text-body">Project not found. <Link to="/admin/projects" className="font-bold underline">Back to all projects</Link></p>;
+    return <p className="wrap text-body py-12">Project not found. <Link to="/admin/projects" className="font-bold underline">Back to all projects</Link></p>;
   }
   return <Form key={id ?? "new"} project={project} />;
 }
@@ -92,39 +93,51 @@ function Form({ project }) {
     if (ok) navigate("/admin/projects");
   }
 
+  // Same order as the project's public page.
   return (
-    <form onSubmit={onSubmit} className="space-y-6 rounded-2xl bg-white p-6 shadow-card md:p-8">
-      <h2 className="title-md">{project ? `Edit: ${project.title}` : "New project"}</h2>
+    <>
+      <PageHeader title={project?.title || "New project"}>{project ? "Edit this project. Nothing changes, including photos, until you select Save changes." : "It appears on the website as soon as you publish it."}</PageHeader>
+      <form onSubmit={onSubmit}>
+        <Section title="Title">
+          <div className={narrow}>
+            <Field label="Project name" name="title" defaultValue={project?.title} required />
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-6">
+                <Field label="Category" as="select" name={addingCategory ? undefined : "category"} value={category} onChange={(e) => setCategory(e.target.value)}>
+                  {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  <option value={NEW_CATEGORY}>+ Add new category…</option>
+                </Field>
+                {addingCategory && <Field label="New category name" name="category" maxLength={100} required autoFocus />}
+              </div>
+              <Field label="Location" name="place" defaultValue={project?.place} />
+            </div>
+          </div>
+        </Section>
 
-      <Field label="Project name" name="title" defaultValue={project?.title} required />
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-3">
-          <Field label="Category" as="select" name={addingCategory ? undefined : "category"} value={category} onChange={(e) => setCategory(e.target.value)}>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-            <option value={NEW_CATEGORY}>+ Add new category…</option>
-          </Field>
-          {addingCategory && <Field label="New category name" name="category" maxLength={100} required autoFocus />}
-        </div>
-        <Field label="Duration" name="duration" defaultValue={project?.duration} placeholder="e.g. 8 months" />
-        <Field label="Client" name="client" defaultValue={project?.client} />
-        <Field label="Location" name="place" defaultValue={project?.place} />
-      </div>
-      <Field label="Scope of work" as="textarea" name="text" defaultValue={project?.text} required />
-      <Field label="Overview (optional)" as="textarea" name="overview" defaultValue={project?.overview} className="[&_textarea]:min-h-[130px]" />
-      <Field label="Highlights (optional, one per line)" as="textarea" name="highlights" defaultValue={project?.highlights.join("\n")} placeholder={"312 units\n4,500 m² retail"} />
+        <Section title={`Photos (${photos.length})`} note="At least one is required. The first is the cover.">
+          <PhotoGrid photos={photos} onAdd={add} onRemove={remove} disabled={busy} />
+        </Section>
 
-      <fieldset>
-        <legend className="mb-1.5 text-[15px] leading-[26px] font-bold">
-          Photos ({photos.length}){", at least one is required"}. The first is the cover.
-        </legend>
-        <PhotoGrid photos={photos} onAdd={add} onRemove={remove} disabled={busy} />
-      </fieldset>
+        <Section title="Overview">
+          <div className={narrow}>
+            <Field label="Overview (optional)" as="textarea" name="overview" defaultValue={project?.overview} className="[&_textarea]:min-h-[130px]" />
+            <Field label="Scope of work" as="textarea" name="text" defaultValue={project?.text} required />
+            <Field label="Highlights (optional, one per line)" as="textarea" name="highlights" defaultValue={project?.highlights.join("\n")} placeholder={"312 units\n4,500 m² retail"} />
+          </div>
+        </Section>
 
-      <div className="flex flex-wrap gap-4">
-        <Button type="submit" disabled={busy}>{project ? "Save changes" : "Publish project"}</Button>
-        <Button to="/admin/projects" variant="outline">Cancel</Button>
-      </div>
-      <Status busy={busy} status={status} />
-    </form>
+        <Section title="At a glance">
+          <div className={narrow}>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Client" name="client" defaultValue={project?.client} />
+              <Field label="Duration" name="duration" defaultValue={project?.duration} placeholder="e.g. 8 months" />
+            </div>
+          </div>
+        </Section>
+        <SaveBar sticky label={project ? "Save changes" : "Publish project"} busy={busy} status={status}>
+          <Button to="/admin/projects" variant="outline">Cancel</Button>
+        </SaveBar>
+      </form>
+    </>
   );
 }

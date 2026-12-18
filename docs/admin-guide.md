@@ -4,6 +4,8 @@ How to edit the website from the admin panel.
 
 Changes are saved to the live database and appear on the website straight away. There is no draft mode and no undo.
 
+Each tab follows the same order as the page it edits.
+
 ## Sign in
 
 1. Open https://www.stem-contracting.com/admin/login. The page is not linked from the website.
@@ -35,7 +37,7 @@ Open the **Projects** tab.
 Good to know:
 
 - The first photo is the cover. New photos are added at the end, so to change the cover, remove the photos before the one you want and add them again.
-- The newest projects come first. The order cannot be changed.
+- To change the order, drag projects or use the arrows, then select **Save project order**. It applies across the site. Projects added later go last until you move them. If you never saved an order, the newest come first.
 - Two projects cannot have the same name.
 - Renaming a project does not change its web address, so existing links keep working.
 
@@ -43,9 +45,31 @@ Good to know:
 
 Open the **Home page** tab.
 
-- **Home slider photos:** one slide per photo. Without photos, a line drawing is shown. Landscape photos look best.
-- **Statistics bar:** numbers such as "50+ Projects". Tick **Show the bar on the home page**, then select **Save statistics**. Up to 12 are kept.
-- **"Our story" photos:** the two pictures beside the company text. The large one is also used on the About page.
+- **Logo:** upload, replace or remove it.
+- **Main heading and text:** shown over the slider photos. Select **Save heading and text**.
+- **Slider photos:** one slide per photo. Without photos, a line drawing is shown. Landscape photos look best.
+- **Statistics:** numbers such as "50+ Projects". Tick **Show on the home page**, then select **Save statistics**. Up to 12 are kept.
+
+## Services
+
+Open the **Services** tab. These services are also the options in the contact and quote forms.
+
+- **Add, edit or delete** a service with the buttons. The name and category are required, and two services cannot have the same name.
+- **Change the order:** drag services or use the arrows, then select **Save service order**.
+- **Category photos:** one photo per category, shared by all its services. Without one, a line drawing is shown.
+- **Rename a category:** edit each of its services and choose **+ Add new category…** for the first one, then the new name for the rest. The photo moves when the last service has the new name.
+
+## About
+
+Open the **About** tab to change the two story photos, the company name, tagline, story, vision, mission, values, reasons to choose the company, and the section headings. Photos are saved as soon as you choose them. For the text, select **Save About page**.
+
+## Contact
+
+Open the **Contact** tab to change offices, phone numbers, WhatsApp and email addresses, then select **Save contact information**. All of them appear on the Contact page. The bottom of every page shows the offices, the first two phone numbers and the first email. This does not change where form messages are emailed.
+
+## STEM Profile
+
+Open the **STEM Profile** tab to upload, replace or remove the company profile PDF, up to 25 MB. It opens from **STEM Profile** in the menu.
 
 ## Photos
 
@@ -57,9 +81,7 @@ Ask a developer to change these:
 
 | Content | Where it is |
 |---|---|
-| Company name, story, vision, mission, values, phone numbers, emails, offices | `backend/data/company.js` |
-| Services and their descriptions | `backend/data/services.js` |
-| Logo and the STEM Profile PDF | The database ([details](database.md#logo-and-company-profile)) |
+| Button, form and menu wording | The page's file in `frontend/src/` |
 | Business card pages (`/card/...`) | `production/cards/` |
 | Browser and Google icon, site description | `frontend/public/`, `frontend/index.html` |
 

@@ -2,13 +2,13 @@
 
 The website of STEM Contracting: https://www.stem-contracting.com
 
-It shows the company's services, projects and contact details, takes inquiries through a form, and has an admin panel for editing projects and home page content.
+It shows the company's services, projects and contact details, takes inquiries through a form, and has an admin panel for editing its content.
 
 ## Documentation
 
 | Document | Read it to |
 |---|---|
-| [Admin guide](docs/admin-guide.md) | Edit projects, photos and statistics. No coding needed. |
+| [Admin guide](docs/admin-guide.md) | Edit projects, services, texts, photos and contact details. No coding needed. |
 | [Development](docs/development.md) | Run the site on your computer, configure it and test it |
 | [Architecture](docs/architecture.md) | Understand how the parts fit together and where to change things |
 | [Database](docs/database.md) | See what is stored in MongoDB, and back it up |

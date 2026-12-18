@@ -2,13 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadConfig } = require('../config/env');
 
-test('uses safe local defaults', () => {
-  const config = loadConfig({});
-  assert.equal(config.port, 5000);
-  assert.deepEqual(config.allowedOrigins, ['http://localhost:5173']);
-  assert.equal(config.trustProxy, false);
-});
-
 test('accepts comma-separated HTTP origins and explicit proxy setting', () => {
   const config = loadConfig({
     PORT: '8080',

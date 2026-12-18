@@ -7,7 +7,7 @@ import ProfileLink from "../ui/ProfileLink";
 import { useContent } from "../../content/ContentContext";
 
 // Active page is underlined + aria-current.
-function linkClass({ isActive }) {
+export function linkClass({ isActive }) {
   return `relative flex h-11 items-center px-4 text-[15px] leading-[26px] font-bold transition-colors after:absolute after:inset-x-4 after:bottom-0 after:h-[3px] ${
     isActive ? "text-ink after:bg-gold-500" : "text-muted after:bg-transparent hover:text-ink"
   }`;

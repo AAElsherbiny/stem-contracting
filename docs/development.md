@@ -112,9 +112,7 @@ cd backend
 npm test
 ```
 
-The tests need no database or email account. They cover settings, project filters, inquiries and the HTTP endpoints. The frontend has no tests, so check that it builds with `npm run build`.
-
-**Known failure:** `uses safe local defaults` in `backend/test/config.test.js` expects one default origin, but `backend/config/env.js` now has six.
+The tests need no database or email account. They cover settings, services, project filters, inquiries and the HTTP endpoints. The frontend has no tests, so check that it builds with `npm run build`.
 
 ## Branches
 

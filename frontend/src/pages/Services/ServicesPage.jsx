@@ -31,7 +31,7 @@ function Services() {
   });
 
   // Keep selection valid if the API catalog changes after the page mounts.
-  const selected = groups.find((group) => group.id === sel.group?.id) ?? groups[0];
+  const selected = groups.find((group) => group.title === sel.group?.title) ?? groups[0];
   const selectedItem = selected?.items.includes(sel.item) ? sel.item : selected?.items[0];
   const categoryPhotos = serviceCategoryPhotos[selected?.title] || [];
 
@@ -47,7 +47,7 @@ function Services() {
               <h2 className="mb-2 text-[13px] leading-[18px] font-bold tracking-[0.02em] text-muted">{group.title}</h2>
               <ul>
                 {group.items.map((item) => {
-                  const active = selected?.id === group.id && selectedItem === item;
+                  const active = selected === group && selectedItem === item;
                   return (
                     <li key={item}>
                       <button

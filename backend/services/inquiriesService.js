@@ -11,7 +11,7 @@ function createInquiriesService(dependencies = {}) {
 
   async function submit(input) {
     const data = validation.normalize(input);
-    const errors = validation.validate(data);
+    const errors = await validation.validate(data);
     if (Object.keys(errors).length) return { errors };
 
     const inquiry = await repository.create(data);

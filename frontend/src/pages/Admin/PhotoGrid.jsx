@@ -12,12 +12,12 @@ export function checkFiles(files) {
 }
 
 // File input dressed as a button or tile; it resets so the same file can be picked again.
-export function FilePicker({ onFiles, multiple, disabled, className, children }) {
+export function FilePicker({ onFiles, accept = ACCEPT, multiple, disabled, className, children }) {
   return (
     <label className={`cursor-pointer focus-within:outline-3 focus-within:outline-ink ${disabled ? "pointer-events-none opacity-50" : ""} ${className}`}>
       <input
         type="file"
-        accept={ACCEPT}
+        accept={accept}
         multiple={multiple}
         disabled={disabled}
         className="sr-only"
