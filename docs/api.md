@@ -15,7 +15,7 @@ Returns `200 { "status": "ok" }` when the server is running.
 
 ## `GET /api/content`
 
-Returns the site logo/profile URLs, homepage slider and story photo URLs, statistics, service category photos, company details, text changes (`copy`), `steps` and projects. Everything here comes from MongoDB, except that `company` and `steps` use built-in defaults until they are saved. All image addresses are complete URLs.
+Returns the site logo/profile URLs, homepage slider and story photo URLs, statistics, service category photos, company details, text changes (`copy`) and projects. Everything here comes from MongoDB, except that `company` uses built-in defaults until it is saved. All image addresses are complete URLs.
 
 `storageAvailable` is `false` when the database is not connected; `projects` is then empty. `configured` is `false` until the site settings record exists.
 
@@ -25,33 +25,9 @@ Each project has `id`, `slug`, `title`, `category`, `place`, `text`, `overview`,
 
 Returns an image or file from the database, or `404` with code `MEDIA_NOT_FOUND`. Responses can be cached permanently, because a changed image gets a new ID.
 
-## `GET /api/projects`
-
-Returns a JSON array of project records from MongoDB, newest first. `images` holds `/api/media/:id` paths. Without a database connection, all `/api/projects` endpoints return `503`. All filters are optional and can be combined:
-
-| Query | Behavior |
-|---|---|
-| `category` | Case-insensitive exact category match. |
-| `country` | Case-insensitive exact country match. |
-| `type` | Case-insensitive exact project type match. |
-| `featured=true` | Returns featured projects only. Other values do not enable this filter. |
-| `search` | Case-insensitive substring search across title, client, location and scope. |
-
-## `GET /api/projects/filters`
-
-Returns `{ "categories": string[], "countries": string[], "types": string[] }` for filter controls.
-
-## `GET /api/projects/:slug`
-
-Returns one project with `id`, `slug`, `title`, `client`, `location`, `country`, `category`, `type`, `scope`, `duration`, `featured` and `images`, or `404 { "message": "Project not found" }`.
-
 ## `GET /api/services`
 
-Returns a JSON array of services in their saved order, each with `id` (text), `slug`, `name`, `category` and `description`. Until they are first saved, they come from `backend/data/services.js`. Optional `category` is a case-insensitive exact match.
-
-## `GET /api/company`
-
-Returns the built-in company profile from `backend/data/company.js`. Changes made in the admin panel are only in `GET /api/content`, which the website uses.
+Returns a JSON array of services in their saved order, each with `id` (text), `slug`, `name`, `category` and `description`. Until they are first saved, they come from `backend/data/services.js`.
 
 ## `POST /api/inquiries`
 
@@ -88,7 +64,7 @@ All `/api/admin/content` routes, and the `/api/services` routes below, require `
 | Method | Route | Purpose |
 |---|---|---|
 | PUT | `/api/admin/content/stats` | Save homepage statistics |
-| PUT | `/api/admin/content/site` | Save `company`, `copy` and `steps` |
+| PUT | `/api/admin/content/site` | Save `company` and `copy` |
 | POST / DELETE | `/api/admin/content/logo` / `logo/:id` | Replace or remove the logo |
 | POST / DELETE | `/api/admin/content/profile` / `profile/:id` | Replace or remove the profile PDF |
 | POST / DELETE | `/api/admin/content/service-categories/:category/photos` / `…/photos/:id` | Replace or remove a service category photo |
@@ -105,7 +81,7 @@ To upload an image, send the file itself as the request body with its type in `C
 
 A service is sent as `{ "name": "...", "category": "...", "description": "..." }`. The name and category are required, and a name already in use returns `409`.
 
-`PUT /api/admin/content/site` replaces `company`, `copy` and `steps` completely, so send all three in full. The limit is 100 KB. The saved project order is `copy.projectOrder`, a list of project IDs.
+`PUT /api/admin/content/site` replaces `company` and `copy` completely, so send both in full. The limit is 100 KB. The saved project order is `copy.projectOrder`, a list of project IDs.
 
 A project is sent as JSON. Only `title` is required:
 
@@ -128,4 +104,4 @@ Statistics are sent as `{ "visible": true, "items": [{ "value": "50+", "label": 
 
 ## Shared server errors
 
-Unexpected failures return `{ "success": false, "message": "Something went wrong. Please try again later." }`. Known service availability errors include a `code` field.
+Unexpected failures return `{ "success": false, "message": "Something went wrong. Please try again later." }`. Known service availability errors include a `code` field. Database and system error details are never returned.

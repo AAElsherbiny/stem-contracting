@@ -13,7 +13,16 @@ Each tab follows the same order as the page it edits.
 
 You stay signed in for up to four hours, or until you close the browser tab. After 10 attempts in 15 minutes, sign-in is blocked until the 15 minutes are over.
 
-If saving fails with "Admin sign-in is required", your session has ended. Sign in again.
+If your session ends while you are editing, a sign-in box opens. Sign in there and save again: what you typed is kept.
+
+## Saving
+
+- **You have unsaved changes** is shown beside the save button until you save. **Discard changes** goes back to the saved version.
+- Leaving with unsaved changes asks you first.
+- Photos, the logo and the PDF are saved as soon as you choose them, except in a project's form.
+- Red buttons delete permanently, and ask you to confirm.
+- Titles are shown with a capital on every word, however you type them.
+- **View page** opens the public page in a new tab, so you can check the result.
 
 ## Projects
 
@@ -38,6 +47,7 @@ Good to know:
 
 - The first photo is the cover. New photos are added at the end, so to change the cover, remove the photos before the one you want and add them again.
 - To change the order, drag projects or use the arrows, then select **Save project order**. It applies across the site. Projects added later go last until you move them. If you never saved an order, the newest come first.
+- Project cards shorten long text: two lines for the name and three for the scope of work. The project page shows all of it.
 - Two projects cannot have the same name.
 - Renaming a project does not change its web address, so existing links keep working.
 
@@ -52,7 +62,7 @@ Open the **Home page** tab.
 
 ## Services
 
-Open the **Services** tab. These services are also the options in the contact and quote forms.
+Open the **Services** tab. These services are also the options in the contact form.
 
 - **Add, edit or delete** a service with the buttons. The name and category are required, and two services cannot have the same name.
 - **Change the order:** drag services or use the arrows, then select **Save service order**.
@@ -65,7 +75,7 @@ Open the **About** tab to change the two story photos, the company name, tagline
 
 ## Contact
 
-Open the **Contact** tab to change offices, phone numbers, WhatsApp and email addresses, then select **Save contact information**. All of them appear on the Contact page. The bottom of every page shows the offices, the first two phone numbers and the first email. This does not change where form messages are emailed.
+Open the **Contact** tab to change offices, phone numbers, WhatsApp and email addresses, then select **Save contact information**. Write the WhatsApp number with its country code, such as +20, so the link opens a chat. All of them appear on the Contact page. The bottom of every page shows the offices, the first two phone numbers and the first email. This does not change where form messages are emailed.
 
 ## STEM Profile
 
@@ -87,4 +97,4 @@ Ask a developer to change these:
 
 ## Contact messages
 
-Messages from the contact and quote forms are saved in the database, and also emailed if email is set up. There is no page for them in the admin panel. To read them, open the `inquiries` collection in MongoDB Atlas.
+Messages from the contact form are saved in the database, and also emailed if email is set up. There is no page for them in the admin panel. To read them, open the `inquiries` collection in MongoDB Atlas.

@@ -31,6 +31,7 @@ Both use the same address for the website and the API, so no cross-origin setup 
 | `components/ui/` | Shared pieces such as buttons, cards and form fields |
 | `content/` | Loads the site content, and sends the admin panel's changes |
 | `api/` | Inquiry form and admin sign-in requests |
+| `components/useTitle.js` | Sets the browser tab title of each page |
 | `data/siteData.js` | Menu links, and which drawing each category uses |
 | `index.css` | Colors, fonts and text sizes from the design |
 
@@ -38,15 +39,17 @@ Both use the same address for the website and the API, so no cross-origin setup 
 
 Where there is no photo, `Blueprint` shows a line drawing. Where there is no logo, `Logo` shows the company name.
 
+Titles are shown with a capital on every word by the `title-…` styles in `index.css`. The saved text is not changed.
+
 ### Pages
 
 | Address | Page |
 |---|---|
 | `/` | Home |
 | `/services` | Services. `?group=electrical` or `?group=civil` opens a group. |
-| `/projects`, `/projects/:id` | Project list and project details |
+| `/projects`, `/projects/:id` | Project list and project details. `?category=Electrical` filters the list. |
 | `/about` | About |
-| `/contact`, `/quote` | Contact and quote forms. Both send the same inquiry. |
+| `/contact` | Contact details and form. The old address `/quote` leads here. `?service=` and a service name selects that service. |
 | `/profile` | Placeholder, shown until a profile PDF is added |
 | `/admin/login`, then `/admin/home`, `services`, `projects`, `about`, `contact` and `profile` | Admin panel |
 | `/card/:name` | Business cards. Live site only, and not part of React. |
@@ -59,7 +62,7 @@ Each request passes through four layers:
 |---|---|
 | `routes/` | Match the address and apply middleware |
 | `controllers/` | Read the request and send the response |
-| `services/` | Business rules, validation and filtering |
+| `services/` | Business rules and validation |
 | `repositories/` | Read and write data |
 
 Supporting folders:
@@ -82,6 +85,7 @@ The backend starts without waiting for MongoDB and keeps retrying until it conne
 - **Admin sessions:** signing in returns a signed token, valid for four hours and kept in the browser tab. Every admin request is checked on the server. Passwords are stored only as a scrypt hash.
 - **Rate limits, per IP address:** 5 form submissions and 10 sign-in attempts per 15 minutes.
 - **Spam trap:** the forms have a hidden `website` field. If it is filled in, the sender sees a success message but nothing is saved.
+- **Error messages:** visitors see only the site's own messages. Database and system details go to the log.
 - **Uploads:** only image types, and a PDF for the company profile, are accepted, up to 25 MB.
 
 ## Where to change things
@@ -95,12 +99,3 @@ The backend starts without waiting for MongoDB and keeps retrying until it conne
 | Business cards | `production/cards/`, with their images in `production/card-assets/` |
 | Form rules | `backend/services/inquiryValidation.js` |
 | Inquiry email | `backend/utils/mailer.js` |
-
-## Not used
-
-These files are left over from earlier versions. The site does not use them, so changing them has no effect:
-
-- `frontend/data/` and `frontend/server/contentApi.js`
-- `frontend/src/pages/Admin/AdminPage.jsx` and `frontend/src/data/projectsStore.js`
-- `frontend/src/pages/Home/components/HowWeWork.jsx`
-- `frontend/public/icons.svg`

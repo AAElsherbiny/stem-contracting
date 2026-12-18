@@ -68,7 +68,7 @@ Email is optional, but set either all of the email variables or none of them. Th
 
 | Missing | Effect |
 |---|---|
-| `MONGODB_URI` | The site runs without projects. The projects API, forms and editing return `503`. |
+| `MONGODB_URI` | The site runs without projects. Forms and editing return `503`. |
 | Email settings | Inquiries are saved, but nobody is notified |
 | Admin settings | Admin sign-in returns `503` |
 
@@ -112,7 +112,7 @@ cd backend
 npm test
 ```
 
-The tests need no database or email account. They cover settings, services, project filters, inquiries and the HTTP endpoints. The frontend has no tests, so check that it builds with `npm run build`.
+The tests need no database or email account. They cover settings, services, inquiries, email retries, error messages and the HTTP endpoints. The frontend has no tests, so check that it builds with `npm run build`.
 
 ## Branches
 

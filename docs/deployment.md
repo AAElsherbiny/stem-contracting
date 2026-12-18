@@ -102,7 +102,7 @@ Printed QR codes point to these addresses, so do not rename a card that is in us
 | It opens without projects, and shows the company name instead of the logo | The database is not connected. Look for `Database connection failed` in `logs/error.log`, and check the allowed IP address in Atlas. |
 | "The site content could not be loaded" | The API failed or took longer than 6 seconds. Restart the site and check the logs. |
 | Certificate warning | Run `node certificate.js` in the production folder and read the message |
-| Forms work but no email arrives | Look for `Inquiry notification delivery failed` in `logs/error.log`, then check the email settings. The messages are still in the database. |
+| Forms work but no email arrives | Look for `Inquiry notification delivery failed` in `logs/error.log`, then check the email settings. The messages are still in the database. After a connection problem, the site tries again after 30 seconds and after 5 minutes before it logs this. |
 | Admin sign-in says it is not configured | The three `ADMIN_` variables in the production `.env` |
 | The update command refuses to run | Run `git status` and commit your changes |
 

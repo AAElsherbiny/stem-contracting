@@ -4,10 +4,7 @@ Repositories are the application's data access boundary. Services may depend on 
 
 | Repository | Operation | Contract |
 |---|---|---|
-| `projectsRepository` | `list()` | Resolves to all projects from MongoDB, newest first. Rejects with `503` when the database is not connected. |
-| `projectsRepository` | `findBySlug(slug)` | Resolves to one project or `null`. Rejects with `503` when the database is not connected. |
 | `servicesRepository` | `list()` | Returns the built-in services, used until services are saved in MongoDB. |
-| `companyRepository` | `get()` | Returns the company profile object. |
 | `inquiriesRepository` | `create(data)` | Persists a validated inquiry and resolves to the created document. Rejects with `AppError` (`503`, `INQUIRY_STORAGE_UNAVAILABLE`) when MongoDB is disconnected; persistence errors otherwise propagate to the shared error handler. |
 | `siteContentRepository` | `get()` / `save(patch)` | Reads or updates the singleton site content document. Reads return defaults while storage is disconnected; writes reject with `AppError` (`503`, `CONTENT_STORAGE_UNAVAILABLE`). |
 | `siteContentRepository` | `getServices()` / `saveServices(services)` | Reads or replaces the saved services. Reads return `null` when none are saved or storage is disconnected; writes reject with `503`. |
