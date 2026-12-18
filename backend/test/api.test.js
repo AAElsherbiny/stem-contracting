@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../app');
 
-test('serves catalog endpoints and handles inquiry request cases', async (t) => {
+test('serves the site content and handles inquiry request cases', async (t) => {
   const server = createApp().listen(0);
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
@@ -20,20 +20,15 @@ test('serves catalog endpoints and handles inquiry request cases', async (t) => 
   assert.deepEqual(health.body, { status: 'ok' });
 
   // Projects live in MongoDB, which these tests run without.
-  for (const path of ['/api/projects?country=Egypt', '/api/projects/filters', '/api/projects/any-project']) {
-    const projects = await get(path);
-    assert.equal(projects.response.status, 503);
-    assert.equal(projects.body.code, 'CONTENT_STORAGE_UNAVAILABLE');
-  }
+  const content = await get('/api/content');
+  assert.equal(content.response.status, 200);
+  assert.equal(content.body.storageAvailable, false);
+  assert.deepEqual(content.body.projects, []);
+  assert.ok(content.body.company.name);
 
-  const services = await get('/api/services?category=electrical');
+  const services = await get('/api/services');
   assert.equal(services.response.status, 200);
   assert.ok(services.body.length > 0);
-  assert.ok(services.body.every((service) => service.category === 'Electrical'));
-
-  const company = await get('/api/company');
-  assert.equal(company.response.status, 200);
-  assert.ok(company.body.name);
 
   const invalidInquiry = await fetch(`${baseUrl}/api/inquiries`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',

@@ -1,7 +1,7 @@
 const servicesService = require('../services/servicesService');
 
 async function list(req, res) {
-  res.json(await servicesService.list(req.query.category));
+  res.json(await servicesService.list());
 }
 
 async function create(req, res) { res.status(201).json(await servicesService.create(req.body)); }

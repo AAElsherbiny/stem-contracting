@@ -82,7 +82,7 @@ async function renewIfNeeded({ force = false } = {}) {
   return true;
 }
 
-module.exports = { renewIfNeeded, daysLeft };
+module.exports = { renewIfNeeded };
 
 if (require.main === module) {
   renewIfNeeded({ force: process.argv.includes('--force') })

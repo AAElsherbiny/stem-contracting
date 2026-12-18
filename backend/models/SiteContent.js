@@ -11,7 +11,6 @@ const siteContentSchema = new mongoose.Schema({
   serviceCategoryPhotos: { type: mongoose.Schema.Types.Mixed, default: {} },
   company: { type: mongoose.Schema.Types.Mixed, default: null },
   copy: { type: mongoose.Schema.Types.Mixed, default: null },
-  steps: { type: [mongoose.Schema.Types.Mixed], default: null },
 }, { timestamps: true });
 
 module.exports = mongoose.models.SiteContent || mongoose.model('SiteContent', siteContentSchema);

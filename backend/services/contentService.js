@@ -2,12 +2,6 @@ const repository = require('../repositories/siteContentRepository');
 const media = require('../repositories/mediaRepository');
 const AppError = require('../errors/AppError');
 const defaultCompany = require('../data/company');
-const defaultSteps = [
-  { title: 'Understand', text: 'We listen, ask the right questions and define success together.' },
-  { title: 'Plan', text: 'We turn the brief into a clear, buildable plan.' },
-  { title: 'Build', text: 'Our team delivers with care, coordination and quality.' },
-  { title: 'Support', text: 'We stay accountable through handover and beyond.' },
-];
 
 const MAX_STATS = 12;
 const allowedMime = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'application/pdf']);
@@ -26,7 +20,6 @@ async function getPublicContent(req) {
     serviceCategoryPhotos: Object.fromEntries(Object.entries(content.serviceCategoryPhotos || {}).map(([category, ids]) => [category, (ids || []).slice(0, 1).map((id) => assetUrl(req, id)).filter(Boolean)])),
     company: { ...defaultCompany, ...(content.company || {}) },
     copy: content.copy || {},
-    steps: content.steps || defaultSteps,
     projects,
   };
 }
@@ -55,10 +48,9 @@ async function saveStats(input) {
 
 async function saveSite(input = {}) {
   const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
-  if (!isObject(input.company) || !isObject(input.copy) || !Array.isArray(input.steps)) throw new AppError('Company and copy must be JSON objects, and steps must be an array.', 400, 'INVALID_SITE_CONTENT');
+  if (!isObject(input.company) || !isObject(input.copy)) throw new AppError('Company and copy must be JSON objects.', 400, 'INVALID_SITE_CONTENT');
   if (JSON.stringify(input).length > 100000) throw new AppError('Site content must be under 100 KB.', 413, 'SITE_CONTENT_TOO_LARGE');
-  const steps = input.steps.slice(0, 8).map((step) => ({ title: String(step?.title || '').trim().slice(0, 100), text: String(step?.text || '').trim().slice(0, 500) })).filter((step) => step.title || step.text);
-  await repository.save({ company: input.company, copy: input.copy, steps });
+  await repository.save({ company: input.company, copy: input.copy });
 }
 
 async function uploadAsset(req, slot = null) {

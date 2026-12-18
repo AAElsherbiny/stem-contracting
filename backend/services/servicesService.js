@@ -6,16 +6,13 @@ const withTextId = (service) => ({ ...service, id: String(service.id ?? service.
 
 function slugify(value) { return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'service'; }
 
-async function list(category) {
+async function list() {
   let services = await siteContentRepository.getServices();
   if (services === null) {
     services = servicesRepository.list();
     if (require('mongoose').connection.readyState === 1) await siteContentRepository.saveServices(services);
   }
-  services = services.map(withTextId);
-  if (typeof category !== 'string' || !category.trim()) return services;
-  const wanted = category.trim().toLowerCase();
-  return services.filter((service) => service.category.toLowerCase() === wanted);
+  return services.map(withTextId);
 }
 
 async function hasName(name) {

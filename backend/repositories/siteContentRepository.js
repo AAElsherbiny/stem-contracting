@@ -50,7 +50,7 @@ async function deleteProject(slug) {
 }
 
 function defaultContent() {
-  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] }, serviceCategoryPhotos: {}, company: null, copy: null, steps: null };
+  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] }, serviceCategoryPhotos: {}, company: null, copy: null };
 }
 
 async function getServices() {
@@ -65,4 +65,4 @@ async function saveServices(services) {
   return services;
 }
 
-module.exports = { assertConnected, get, save, listAdminProjects, findProject, createProject, updateProject, deleteProject, getServices, saveServices, defaultContent };
+module.exports = { get, save, listAdminProjects, findProject, createProject, updateProject, deleteProject, getServices, saveServices };

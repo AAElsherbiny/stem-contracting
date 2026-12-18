@@ -11,14 +11,12 @@ function createApp({ allowedOrigins = ['http://localhost:5173'], trustProxy = fa
   app.use(express.json());
   app.use(ensureBody);
 
-  app.use('/api/projects', require('./routes/projects'));
   app.use('/api/services', require('./routes/services'));
   app.use('/api/inquiries', require('./routes/inquiries'));
   app.use('/api/admin/auth', require('./routes/adminAuth'));
   const contentRoutes = require('./routes/content');
   app.use('/api/content', contentRoutes.publicRouter);
   app.use('/api/admin/content', contentRoutes.adminRouter);
-  app.use('/api/company', require('./routes/company'));
   app.get('/api/media/:id', require('./controllers/contentController').media);
 
   app.get('/api/health', (req, res) => {
