@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahmed ElSherbiny | General Manager - Business Card</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #344767;
+      --secondary-color: #D4AF37;
+      --accent-color: #fb8c00;
+      --background-color: #f5f7fa;
+      --text-color: #333333;
+      --card-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.25);
+      --button-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Theme: Default - STEM Contracting Theme */
+    .theme-default {
+      --primary-color: #344767;
+      --secondary-color: #D4AF37;
+      --accent-color: #fb8c00;
+      --background-color: #f5f7fa;
+      --text-color: #333333;
+      --card-bg: #ffffff;
+      --button-bg: #D4AF37;
+      --button-text: #ffffff;
+      --border-accent: #D4AF37;
+    }
+
+    /* Theme: Blue */
+    .theme-blue {
+      --primary-color: #1565c0;
+      --secondary-color: #29b6f6;
+      --accent-color: #0288d1;
+      --background-color: #e3f2fd;
+      --text-color: #0d47a1;
+      --card-bg: #ffffff;
+      --button-bg: #1976d2;
+      --button-text: #ffffff;
+      --border-accent: #29b6f6;
+    }
+
+    /* Theme: Green */
+    .theme-green {
+      --primary-color: #2e7d32;
+      --secondary-color: #66bb6a;
+      --accent-color: #43a047;
+      --background-color: #e8f5e9;
+      --text-color: #1b5e20;
+      --card-bg: #ffffff;
+      --button-bg: #4caf50;
+      --button-text: #ffffff;
+      --border-accent: #66bb6a;
+    }
+
+    /* Theme: Dark */
+    .theme-dark {
+      --primary-color: #212121;
+      --secondary-color: #D4AF37;
+      --accent-color: #757575;
+      --background-color: #303030;
+      --text-color: #e0e0e0;
+      --card-bg: #424242;
+      --button-bg: #D4AF37;
+      --button-text: #212121;
+      --border-accent: #D4AF37;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--background-color);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .business-card {
+      background-color: var(--card-bg, white);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-bottom: 3px solid var(--border-accent);
+      overflow: hidden;
+      max-width: 450px;
+      width: 100%;
+      margin: 2rem auto;
+      transition: all 0.3s ease;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .business-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px -15px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-color) 60%, var(--secondary-color));
+      color: white;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .profile-image {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 4px solid white;
+      margin-bottom: 10px;
+      object-fit: cover;
+      background-color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .profile-image::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border: 2px solid var(--secondary-color);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+
+    .card-content {
+      padding: 1.75rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .card-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background-color: var(--secondary-color);
+      opacity: 0.05;
+      z-index: -1;
+      border-bottom-left-radius: 100%;
+    }
+
+    .name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--primary-color);
+      line-height: 1.2;
+      position: relative;
+      display: inline-block;
+    }
+    
+    .name::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background-color: var(--secondary-color);
+      border-radius: 3px;
+    }
+
+    .position {
+      font-size: 1.05rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+
+    .company {
+      font-weight: 600;
+      color: var(--secondary-color);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      margin: 1.25rem 0;
+      position: relative;
+      animation: slideIn 0.4s ease-out forwards;
+      opacity: 0;
+    }
+
+    .contact-item:nth-child(1) { animation-delay: 0.2s; }
+    .contact-item:nth-child(2) { animation-delay: 0.3s; }
+    .contact-item:nth-child(3) { animation-delay: 0.4s; }
+    .contact-item:nth-child(4) { animation-delay: 0.5s; }
+
+    .contact-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      margin-right: 1rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    
+    .contact-item:hover .contact-icon {
+      transform: scale(1.1);
+    }
+
+    .contact-label {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .contact-value {
+      margin: 0 0 0.5rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      font-size: 1rem;
+    }
+
+    .contact-info {
+      flex-grow: 1;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      animation: fadeIn 0.5s ease-out forwards;
+      animation-delay: 0.6s;
+      opacity: 0;
+    }
+
+    .action-button {
+      padding: 0.6rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: var(--button-shadow);
+      letter-spacing: 0.5px;
+      border: 1px solid transparent;
+    }
+    
+    .action-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px -3px rgba(0,0,0,0.2);
+    }
+
+    .call-button {
+      background-color: var(--button-bg);
+      color: var(--button-text);
+      color: white;
+    }
+
+    .whatsapp-button {
+      background-color: #25D366;
+      color: white;
+    }
+
+    .action-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .action-button i {
+      margin-right: 0.5rem;
+    }
+
+    .share-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2rem 0;
+    }
+
+    .share-button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--button-shadow);
+    }
+
+    .share-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .save-instructions {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      max-width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .powered-by {
+      margin-top: auto;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    .powered-by a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .qr-code {
+      width: 100%;
+      max-width: 160px;
+      margin: 1.5rem auto 1rem;
+      display: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(0,0,0,0.1), transparent);
+      margin: 1.25rem 0;
+    }
+
+    @media (max-width: 480px) {
+      .business-card {
+        margin: 1rem auto;
+      }
+      
+      .card-header {
+        padding: 1.5rem 1rem;
+      }
+      
+      .card-content {
+        padding: 1.25rem;
+      }
+      
+      .profile-image {
+        width: 90px;
+        height: 90px;
+      }
+      
+      .name {
+        font-size: 1.4rem;
+      }
+      
+      .contact-icon {
+        width: 36px;
+        height: 36px;
+      }
+      
+      .action-buttons {
+        justify-content: center;
+      }
+    }
+    
+    /* Toast notification */
+    .toast-container {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1050;
+    }
+    
+    .toast {
+      background-color: #323232;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(20px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="theme-default">
+  <div class="business-card">
+    <div class="card-header">
+      <img src="/images/Logo.png" alt="Ahmed ElSherbiny" class="profile-image">
+    </div>
+    
+    <div class="card-content">
+      <h1 class="name">Ahmed ElSherbiny</h1>
+      <p class="position">General Manager</p>
+      <p class="company">STEM Contracting</p>
+      
+      <div class="divider"></div>
+      
+        <div class="contact-item">
+          <div class="contact-icon">
+            <i class="fas fa-phone"></i>
+          </div>
+          <div class="contact-info">
+            <div class="contact-label">Mobile</div>
+            <p class="contact-value">+201028210104</p>
+            <div class="action-buttons">
+              <a href="tel:+201028210104" class="action-button call-button">
+                <i class="fas fa-phone-alt"></i> Call
+              </a>
+                <a href="https://wa.me/201028210104" target="_blank" class="action-button whatsapp-button">
+                  <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">
+            <i class="fas fa-phone"></i>
+          </div>
+          <div class="contact-info">
+            <div class="contact-label">Mobile</div>
+            <p class="contact-value">+201005830104</p>
+            <div class="action-buttons">
+              <a href="tel:+201005830104" class="action-button call-button">
+                <i class="fas fa-phone-alt"></i> Call
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="contact-item">
+          <div class="contact-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="contact-info">
+            <div class="contact-label">Email</div>
+            <p class="contact-value">ahmed.elsherbini@stem-contracting.com</p>
+            <div class="action-buttons">
+              <a href="mailto:ahmed.elsherbini@stem-contracting.com" class="action-button call-button">
+                <i class="fas fa-envelope"></i> Send Email
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="share-container">
+      <img id="qrCode" class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://www.stem-contracting.com/card/a-elsherbini" alt="QR Code">
+      
+      <button id="shareButton" class="share-button">
+        <i class="fas fa-share-alt"></i> Share Card
+      </button>
+      
+      <p class="save-instructions">
+        Add to homescreen to save this digital business card to your phone for easy access
+      </p>
+    </div>
+  
+  <div class="powered-by">
+    Powered by <a href="/" target="_blank">STEM Contracting</a>
+  </div>
+
+  <div class="toast-container">
+    <div id="toast" class="toast">Card details copied to clipboard</div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Share functionality
+      const shareButton = document.getElementById('shareButton');
+      const toast = document.getElementById('toast');
+      
+      shareButton.addEventListener('click', async function() {
+        const cardName = "Ahmed ElSherbiny";
+        const cardPosition = "General Manager";
+        const cardCompany = "STEM Contracting";
+        const cardUrl = window.location.href;
+        
+        const shareData = {
+          title: `${cardName} - Business Card`,
+          text: `${cardName} | ${cardPosition} at ${cardCompany}`,
+          url: cardUrl
+        };
+        
+        try {
+          if (navigator.share) {
+            // Use Web Share API if available
+            await navigator.share(shareData);
+          } else {
+            // Fallback: copy link to clipboard
+            const shareText = `${cardName} | ${cardPosition} at ${cardCompany}\n${cardUrl}`;
+            await navigator.clipboard.writeText(shareText);
+            
+            // Show toast notification
+            toast.classList.add('show');
+            setTimeout(() => {
+              toast.classList.remove('show');
+            }, 3000);
+          }
+        } catch (err) {
+          console.error('Error sharing:', err);
+        }
+      });
+      
+      // Show QR code on desktop
+      if (window.innerWidth > 768) {
+        document.getElementById('qrCode').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

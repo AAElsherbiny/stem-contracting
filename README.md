@@ -1,34 +1,80 @@
-# stem-contracting
+# STEM Contracting website
 
-## Backend (Node.js + Express)
+The website of STEM Contracting: https://www.stem-contracting.com
 
-### Run locally
-1. cd backend
-2. npm install
-3. Create a .env file with: PORT=5000
-4. npm run dev  (server runs at http://localhost:5000)
+It shows the company's services, projects and contact details, takes inquiries through a form, and has an admin panel for editing its content.
 
-### API
-| Method | Route | Purpose |
-|---|---|---|
-| GET | /api/health | Check the server is running |
-| GET | /api/projects | List projects (optional ?category=Residential) |
-| GET | /api/projects/:slug | One project's details |
-| GET | /api/services | List services |
-| POST | /api/inquiries | Submit the contact form (validated) |
+## Documentation
 
-### Data models
-- Project: id, slug, title, category, location, year, description, image, featured
-- Service: id, name, description
-- Inquiry: id, name, email, phone, serviceType, message, createdAt, status
+| Document | Read it to |
+|---|---|
+| [Admin guide](docs/admin-guide.md) | Edit projects, services, texts, photos and contact details. No coding needed. |
+| [Development](docs/development.md) | Run the site on your computer, configure it and test it |
+| [Architecture](docs/architecture.md) | Understand how the parts fit together and where to change things |
+| [Database](docs/database.md) | See what is stored in MongoDB, and back it up |
+| [API reference](docs/api.md) | Look up every endpoint |
+| [Deployment and operations](docs/deployment.md) | Update the live site, renew the certificate, fix problems |
+| [Repository contracts](docs/backend-repository-contracts.md) | Change the backend's data access code |
 
-### Status
-Done: server setup, routes, validation, sample data (stored in JS files).
-Inquiries are stored in memory only.
+## Built with
 
-### Next steps (Milestone 2)
-1. Choose and connect a database (MongoDB Atlas + Mongoose recommended).
-2. Replace data/*.js and the inquiries array with database models.
-3. Add email notification for new inquiries.
-4. Add rate limiting or spam protection on POST /api/inquiries.
-5. Agree on the final response format with the frontend team.
+| Part | Technology |
+|---|---|
+| Frontend | React 19, React Router 7, Tailwind CSS 4, Vite 7 |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas with Mongoose. Photos are stored in GridFS. |
+| Hosting | One Node.js process on the company's Windows PC, managed by PM2 |
+| HTTPS | Let's Encrypt, renewed by the site itself |
+
+## Quick start
+
+You need Node.js 22.12 or newer.
+
+```sh
+cd backend
+npm install
+cp .env.example .env
+npm start
+```
+
+In a second terminal:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Projects and the admin panel need a database: see [Development](docs/development.md).
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `frontend/` | The React website and admin panel |
+| `backend/` | The API |
+| `production/` | Files used only by the live site: HTTPS server, certificate renewal, PM2 settings and business card pages |
+| `scripts/` | Update command for the live site, and a development helper |
+| `docs/` | Documentation |
+| `figma/` | The exported design and its change log |
+
+## Making a change
+
+1. Create a branch from `devel`.
+2. Make the change, then run the tests and build: `npm test` in `backend/`, `npm run build` in `frontend/`.
+3. Commit, push and merge into `devel`.
+4. On the server, update the live site from the repository root:
+
+   ```sh
+   git switch devel
+   git pull
+   node scripts/update-production.js
+   ```
+
+Never edit the production folder directly, so the live site is never ahead of the repository. The only exception is its `backend/.env`.
+
+## Keep out of Git
+
+- `.env` files. They hold the database, email and admin secrets.
+- The `ssl/` folder. It holds the certificate's private key.
+- Database backups. They contain people's contact messages.
