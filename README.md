@@ -31,6 +31,22 @@ For inquiry submissions and content editing, set `MONGODB_URI` in `backend/.env`
 
 The frontend API client uses the Vite `/backend-api` proxy locally, so it works if Vite selects another free port. In production, set `VITE_API_BASE_URL` to the deployed API base URL and configure the backend's `CLIENT_ORIGIN` to the frontend origin. Public project, service, and company catalog reads require the API; the frontend does not substitute local sample content when the API is unavailable. Inquiry submissions require the API and MongoDB.
 
+### Update production
+The live site runs from its own folder on the server, `C:\stem-contracting-production`, not from this repo. Make every change in the repo first, never directly in the production folder, so production is never ahead of the repo.
+
+1. Commit your changes.
+2. On the server, from the repository root, run:
+
+```sh
+node scripts/update-production.js
+```
+
+(`make production` does the same where `make` is installed.)
+
+The command builds the latest commit of the branch you are on and copies it to production. It stops if there are uncommitted changes, and if the build fails the production folder stays as it was. If the site is running in PM2 it is restarted, with a few seconds of downtime; if not, it is left stopped. `version.txt` in the production folder shows the deployed commit.
+
+Files used only in production (the HTTPS server, PM2 settings and business card pages) are in `production/`. The production `backend/.env`, `ssl/` and `logs/` are kept on every update and must never be committed. To change a production setting, edit `backend/.env` in the production folder and run `pm2 restart stem-contracting`.
+
 ### Run backend tests
 From `backend/`, run `npm test`. Tests use Node's built-in test runner and cover configuration validation, project rules, inquiry workflows, storage-unavailable behavior and HTTP endpoints. They do not require MongoDB or SMTP credentials.
 

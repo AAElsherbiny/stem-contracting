@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help install dev run start backend frontend test build import-content
+.PHONY: help install dev run start backend frontend test build import-content production
 
 help:
 	@echo "Available commands:"
@@ -11,6 +11,7 @@ help:
 	@echo "  make frontend Start only the frontend (port 5173)"
 	@echo "  make test     Run backend tests"
 	@echo "  make build    Build the frontend for production"
+	@echo "  make production Update the production folder from the latest commit"
 	@echo "  make import-content Initialize empty site settings in MongoDB"
 
 install:
@@ -49,5 +50,8 @@ build:
 
 import-content:
 	npm --prefix backend run content:import
+
+production:
+	node scripts/update-production.js
 
 .DEFAULT_GOAL := dev
