@@ -8,6 +8,7 @@ module.exports = {
       HTTP_PORT: 80,
       HTTPS_PORT: 443,
       ACME_PORT: 8880,
+      AUTO_RENEW: '1',
       CLIENT_ORIGIN: 'https://www.stem-contracting.com,https://stem-contracting.com',
     },
     max_memory_restart: '500M',

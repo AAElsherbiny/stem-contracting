@@ -13,6 +13,7 @@ const express = backend('express');
 const { loadConfig } = backend('./config/env');
 const connectDB = backend('./config/db');
 const { createApp } = backend('./app');
+const { renewIfNeeded } = require('./certificate');
 
 const HTTP_PORT = Number(process.env.HTTP_PORT || 80);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT || 443);
@@ -51,7 +52,7 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).send('Something went wrong');
 });
 
-// Port 80: pass Let's Encrypt checks to win-acme, redirect everything else.
+// Port 80: pass Let's Encrypt checks to certificate.js, redirect everything else.
 http.createServer((req, res) => {
   if (req.url.startsWith('/.well-known/acme-challenge/')) {
     const upstream = http.request(
@@ -84,6 +85,13 @@ setInterval(() => {
     console.error('Certificate reload failed, will retry:', err.message);
   }
 }, 60000).unref();
+
+// Renew the certificate when it has less than 30 days left: checked after startup, then twice a day.
+const checkCertificate = () => renewIfNeeded().catch((err) => console.error('Certificate renewal failed, will retry:', err.message));
+if (process.env.AUTO_RENEW === '1') {
+  setTimeout(checkCertificate, 60000).unref();
+  setInterval(checkCertificate, 12 * 60 * 60 * 1000).unref();
+}
 
 (async () => {
   if (!config.mongodbUri) return console.warn('MONGODB_URI is not set');

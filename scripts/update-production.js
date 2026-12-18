@@ -10,7 +10,7 @@ const APP = 'stem-contracting';
 const staging = path.join(TARGET, '.staging');
 const previous = path.join(TARGET, '.previous');
 // Only these are replaced. .env, ssl/ and logs/ belong to production and are kept.
-const ITEMS = ['backend', 'site', 'cards', 'card-assets', 'server.js', 'ecosystem.config.js', 'version.txt'];
+const ITEMS = ['backend', 'site', 'cards', 'card-assets', 'server.js', 'certificate.js', 'ecosystem.config.js', 'version.txt'];
 
 const git = (...args) => execFileSync('git', ['-C', REPO, ...args], { encoding: 'utf8' }).trim();
 const run = (command, cwd) => execSync(command, { cwd, stdio: 'inherit' });
@@ -81,7 +81,7 @@ function main() {
     fs.copyFileSync(env, path.join(source, 'backend', '.env'));
     fs.renameSync(path.join(source, 'backend'), path.join(ready, 'backend'));
     fs.renameSync(path.join(source, 'frontend', 'dist'), path.join(ready, 'site'));
-    for (const item of ['cards', 'card-assets', 'server.js', 'ecosystem.config.js']) {
+    for (const item of ['cards', 'card-assets', 'server.js', 'certificate.js', 'ecosystem.config.js']) {
       fs.renameSync(path.join(source, 'production', item), path.join(ready, item));
     }
     fs.writeFileSync(path.join(ready, 'version.txt'), `${commit}\n${branch}\n`);

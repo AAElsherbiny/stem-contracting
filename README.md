@@ -47,6 +47,9 @@ The command builds the latest commit of the branch you are on and copies it to p
 
 Files used only in production (the HTTPS server, PM2 settings and business card pages) are in `production/`. The production `backend/.env`, `ssl/` and `logs/` are kept on every update and must never be committed. To change a production setting, edit `backend/.env` in the production folder and run `pm2 restart stem-contracting`.
 
+### HTTPS certificate
+The live site renews its own free Let's Encrypt certificate when less than 30 days are left. No administrator rights are needed, but ports 80 and 443 must reach the server. Results are in `logs/` in the production folder. To run the check by hand, from the production folder: `node certificate.js` (add `--force` to renew early; Let's Encrypt limits how often this can be done).
+
 ### Run backend tests
 From `backend/`, run `npm test`. Tests use Node's built-in test runner and cover configuration validation, project rules, inquiry workflows, storage-unavailable behavior and HTTP endpoints. They do not require MongoDB or SMTP credentials.
 
