@@ -7,6 +7,7 @@ const base =
 const variants = {
   primary: "border-gold-500 bg-gold-500 text-ink hover:border-gold-600 hover:bg-gold-600",
   outline: "border-ink bg-transparent text-ink hover:bg-cream-100",
+  danger: "border-red-700 bg-transparent text-red-700 hover:bg-red-700 hover:text-white", // deletes something
 };
 const sizes = { md: "h-[50px] px-8", sm: "h-11 px-6" };
 

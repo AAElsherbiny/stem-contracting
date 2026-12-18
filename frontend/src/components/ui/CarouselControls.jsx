@@ -7,11 +7,13 @@ const chevron = (d) => (
 const arrow =
   "flex h-11 w-11 items-center justify-center rounded border border-line bg-white text-ink transition-colors hover:bg-cream-100";
 
-// Dots on the left, previous/next on the right (Hero, Featured projects, Project detail).
+const MAX_DASHES = 8;
+
+// Dashes (or a counter when there are many) on the left, previous/next on the right (Hero, Featured projects, Project detail).
 export default function CarouselControls({ count, index, onSelect, onPrev, onNext, label = "slide", className = "" }) {
   return (
     <div className={`flex items-center justify-between ${className}`}>
-      <div className="flex min-w-0 flex-wrap gap-0.5">
+      {count > MAX_DASHES ? <p aria-live="polite" className="text-[15px] font-bold">{index + 1} / {count}</p> : <div className="flex min-w-0 flex-wrap gap-0.5">
         {Array.from({ length: count }, (_, i) => (
           <button
             key={i}
@@ -21,10 +23,10 @@ export default function CarouselControls({ count, index, onSelect, onPrev, onNex
             aria-current={i === index}
             className="flex h-11 w-9 items-center justify-center sm:w-11"
           >
-            <span className={`h-1 transition-all ${i === index ? "w-[34px] bg-gold-500" : "w-[22px] bg-line"}`} />
+            <span className={`h-1 transition-all ${i === index ? "w-[34px] bg-gold-500" : "w-[22px] bg-[#948f84]"}`} />
           </button>
         ))}
-      </div>
+      </div>}
       <div className="flex shrink-0 gap-2">
         <button type="button" onClick={onPrev} aria-label={`Previous ${label}`} className={arrow}>{chevron("M15 6l-6 6 6 6")}</button>
         <button type="button" onClick={onNext} aria-label={`Next ${label}`} className={arrow}>{chevron("M9 6l6 6-6 6")}</button>

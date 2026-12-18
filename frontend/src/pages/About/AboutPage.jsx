@@ -14,7 +14,7 @@ export default function AboutPage() {
 
   return (
     <>
-      <PageHeader title={company.name || "About us"}>{company.tagline}</PageHeader>
+      <PageHeader tabTitle="About" title={company.name || "About us"}>{company.tagline}</PageHeader>
 
       {company.story && (
         <section className={`${section} grid items-center gap-10 md:grid-cols-2`}>
@@ -40,7 +40,7 @@ export default function AboutPage() {
         <section className={section}>
           <h2 className="title-lg">{copy.coreValues || "Core values"}</h2>
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {values.map((value) => <li key={value.title} className="rounded-lg bg-white p-6 shadow-card"><h3 className="text-body font-bold">{value.title}</h3><p className="text-body mt-2 text-muted">{value.description}</p></li>)}
+            {values.map((value) => <li key={value.title} className="rounded-lg bg-white p-6 shadow-card"><h3 className="text-body font-bold capitalize">{value.title}</h3><p className="text-body mt-2 text-muted">{value.description}</p></li>)}
           </ul>
         </section>
       )}
@@ -58,7 +58,7 @@ export default function AboutPage() {
         <section className={section}>
           <div className="flex items-end justify-between gap-4"><h2 className="title-lg">{copy.aboutProjectsTitle || "Our projects"}</h2><Link to="/projects" className="text-body font-bold text-gold-700 underline">{copy.aboutAllProjects || "All projects"}</Link></div>
           <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {projects.slice(0, 4).map((project) => <li key={project.id}><Link to={`/projects/${encodeURIComponent(project.id)}`} className="block overflow-hidden rounded-lg bg-white text-center shadow-card"><Blueprint variant={categoryVariant[project.category] || "building"} photo={project.photos[0]} label={project.title} className="aspect-[3/2] w-full" /><span className="block p-3 font-semibold">{project.title}</span></Link></li>)}
+            {projects.slice(0, 4).map((project) => <li key={project.id}><Link to={`/projects/${encodeURIComponent(project.id)}`} className="block overflow-hidden rounded-lg bg-white text-center shadow-card"><Blueprint variant={categoryVariant[project.category] || "building"} photo={project.photos[0]} label={project.title} className="aspect-[3/2] w-full" /><span className="block p-3 font-semibold capitalize">{project.title}</span></Link></li>)}
           </ul>
         </section>
       )}

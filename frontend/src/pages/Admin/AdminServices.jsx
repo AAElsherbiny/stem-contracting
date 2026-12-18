@@ -7,13 +7,14 @@ import Section, { SaveBar } from "./Section";
 import Status from "./Status";
 import useReorder, { rowClass } from "./useReorder";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
 export default function AdminServices() {
   const { services, serviceCategoryPhotos = {} } = useContent();
   const { save, busy, status } = useSave();
   const photoSaver = useSave();
   const categories = [...new Set(services.map((service) => service.category).filter(Boolean))];
-  const { order, dragging, dragProps, moveButtons } = useReorder(services);
+  const { order, dirty, discard, dragging, dragProps, moveButtons } = useReorder(services);
 
   function saveOrder(event) {
     event.preventDefault();
@@ -21,12 +22,12 @@ export default function AdminServices() {
   }
 
   function remove(service) {
-    if (window.confirm(`Delete the service “${service.name}”?`)) save(() => deleteService(service.id), `“${service.name}” was deleted.`);
+    if (window.confirm(`Delete the service “${service.name}”? This cannot be undone.`)) save(() => deleteService(service.id), `“${service.name}” was deleted.`);
   }
 
   return (
     <>
-      <PageHeader title="Services">Shown on the Services page, the home page and in the contact forms.</PageHeader>
+      <PageHeader title="Services">Shown on the Services page, the home page and in the contact forms. <ViewPage to="/services" /></PageHeader>
 
       <form onSubmit={saveOrder}>
         <Section
@@ -47,14 +48,14 @@ export default function AdminServices() {
                   {moveButtons(service.id, service.name)}
                   <div className="flex gap-2">
                     <Button to={`/admin/services/${encodeURIComponent(service.id)}`} variant="outline" size="sm" aria-label={`Edit ${service.name}`}>Edit</Button>
-                    <Button variant="outline" size="sm" disabled={busy} onClick={() => remove(service)} aria-label={`Delete ${service.name}`}>Delete</Button>
+                    <Button variant="danger" size="sm" disabled={busy} onClick={() => remove(service)} aria-label={`Delete ${service.name}`}>Delete</Button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : <p className="text-body text-muted">No services yet. Add your first one.</p>}
         </Section>
-        <SaveBar sticky label="Save service order" busy={busy} status={status} />
+        <SaveBar sticky label="Save service order" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
 
       <Section title="Category photos" note="One photo for each category, shown with all of its services.">

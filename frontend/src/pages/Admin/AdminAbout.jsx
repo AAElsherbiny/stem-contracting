@@ -7,10 +7,12 @@ import PageHeader from "../../components/ui/PageHeader";
 import PhotoSlot from "./PhotoSlot";
 import Section, { SaveBar, card, narrow } from "./Section";
 import Status from "./Status";
+import { useDraft, withDiscard } from "./unsaved";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
-export default function AdminAbout() {
-  const { company, copy, steps, story } = useContent();
+export default withDiscard(function AdminAbout({ discard }) {
+  const { company, copy, story } = useContent();
   const [name, setName] = useState(company.name || "");
   const [tagline, setTagline] = useState(company.tagline || "");
   const [founded, setFounded] = useState(company.founded ? String(company.founded) : "");
@@ -31,8 +33,9 @@ export default function AdminAbout() {
   }));
   const { save, busy, status } = useSave();
   const photoSaver = useSave();
+  const { dirty, markSaved } = useDraft([name, tagline, founded, headquarters, storyText, visionText, mission, values, reasons, sectionLabels]);
 
-  function saveAbout(event) {
+  async function saveAbout(event) {
     event.preventDefault();
     const nextCompany = {
       ...company,
@@ -57,7 +60,7 @@ export default function AdminAbout() {
       aboutCtaTitle: sectionLabels.ctaTitle.trim(),
       aboutProjectsTitle: sectionLabels.projectsTitle.trim(),
     };
-    save(() => saveSite({ company: nextCompany, copy: nextCopy, steps }), "About page content saved.");
+    if (await save(() => saveSite({ company: nextCompany, copy: nextCopy }), "About page content saved.")) markSaved();
   }
 
   const editValue = (key, property, text) => setValues((items) => items.map((item) => item.key === key ? { ...item, [property]: text } : item));
@@ -69,11 +72,11 @@ export default function AdminAbout() {
   // Same order as the About page, from top to bottom.
   return (
     <>
-      <PageHeader title="About">In the same order as the About page. Select Save About page to save text. Photos are saved as soon as you choose them.</PageHeader>
+      <PageHeader title="About">In the same order as the About page. Select Save About page to save text. Photos are saved as soon as you choose them. <ViewPage to="/about" /></PageHeader>
       <form onSubmit={saveAbout}>
         <Section title="Page title">
           <div className={narrow}>
-            <Field label="Company name" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} />
+            <Field label="Company name" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} required />
             <Field label="Tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} maxLength={200} />
           </div>
         </Section>
@@ -142,8 +145,8 @@ export default function AdminAbout() {
         <Section title="Closing message" note="The large line above the “Contact us” button.">
           <div className={narrow}>{heading("ctaTitle", "Heading")}</div>
         </Section>
-        <SaveBar sticky label="Save About page" busy={busy} status={status} />
+        <SaveBar sticky label="Save About page" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
     </>
   );
-}
+});

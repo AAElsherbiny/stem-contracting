@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
 import ProjectCard from "../../components/ui/ProjectCard";
 
 export default function ProjectsPage() {
   const { projects: all, copy = {} } = useContent();
-  const [filter, setFilter] = useState("All");
   const categories = ["All", ...new Set(all.map((project) => project.category).filter(Boolean))];
+  // Kept in the address, so the filter is still on after opening a project and going back.
+  const [params, setParams] = useSearchParams();
+  const asked = params.get("category");
+  const filter = categories.includes(asked) ? asked : "All";
+  const setFilter = (c) => setParams(c === "All" ? {} : { category: c }, { replace: true, state: { keepScroll: true } });
   const shown = filter === "All" ? all : all.filter((p) => p.category === filter);
 
   return (
@@ -25,14 +29,14 @@ export default function ProjectsPage() {
                 filter === c ? "border-gold-500 bg-gold-500" : "border-line bg-white hover:bg-cream-100"
               }`}
             >
-              {c}
+              {c} ({c === "All" ? all.length : all.filter((p) => p.category === c).length})
             </button>
           ))}
         </div>
 
         {shown.length ? (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((p) => <ProjectCard key={p.id} project={p} />)}
+            {shown.map((p) => <ProjectCard key={p.id} project={p} photoLoading="lazy" />)}
           </div>
         ) : (
           <p className="text-body mt-8 text-muted">No projects in this category yet.</p>

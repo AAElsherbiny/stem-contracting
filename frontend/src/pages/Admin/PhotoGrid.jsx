@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif";
+const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif";
 const MAX_BYTES = 25 * 1024 * 1024;
 
 // Splits picked files into usable pictures and a message about the rest.
@@ -32,8 +32,8 @@ export function FilePicker({ onFiles, accept = ACCEPT, multiple, disabled, class
   );
 }
 
-export const removeButton =
-  "absolute top-2 right-2 h-9 rounded border border-line bg-white px-3 text-[13px] font-bold hover:bg-red-700 hover:text-white disabled:opacity-50";
+const removeButton =
+  "absolute top-2 right-2 h-11 rounded border border-line bg-white px-3 text-[13px] font-bold hover:bg-red-700 hover:text-white disabled:opacity-50";
 
 // Every picture with a remove button, plus an "add" tile that also accepts drag and drop.
 export default function PhotoGrid({ photos, onAdd, onRemove, disabled }) {

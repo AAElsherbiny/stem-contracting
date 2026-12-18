@@ -24,7 +24,6 @@ export async function loadContent() {
     site: {
       name: company.brandName || company.name || "",
       tagline: company.tagline || "",
-      offices: company.contact?.offices || [],
       addresses: company.contact?.offices?.map((office) => `${office.city}, ${office.country}`).filter(Boolean) || [],
       address: company.contact?.offices?.map((office) => `${office.city}, ${office.country}`).filter(Boolean).join(" · ") || "",
       phones: company.contact?.phones || [],
@@ -32,38 +31,39 @@ export async function loadContent() {
       phone: company.contact?.phones?.[0]?.number || "",
       mobile: company.contact?.phones?.[1]?.number || "",
       whatsapp: company.contact?.whatsapp || "",
-      website: company.contact?.website || "",
       email: company.contact?.emails?.[0] || "",
     },
     editable: hasAdminSession() && content.storageAvailable && content.configured,
   };
 }
 
-async function send(method, path, body, type) {
-  const token = getAdminToken();
-  if (!token) throw new Error("Sign in to edit site content.");
-  const response = await fetch(`${apiBase}/admin/content/${path}`, {
-    method,
-    body,
-    headers: { Authorization: `Bearer ${token}`, ...(type && { "Content-Type": type }) },
-  });
+// Sent when a change is refused because the admin's session has ended.
+export const SIGN_IN_ENDED = "admin-sign-in-ended";
+
+async function request(method, path, body, type) {
+  let response;
+  try {
+    response = await fetch(`${apiBase}/${path}`, {
+      method,
+      body,
+      headers: { Authorization: `Bearer ${getAdminToken()}`, ...(type && { "Content-Type": type }) },
+    });
+  } catch {
+    throw new Error("Not saved: the website could not be reached. Check your internet connection, then try again.");
+  }
+  if (response.status === 401) {
+    window.dispatchEvent(new Event(SIGN_IN_ENDED));
+    throw new Error("Not saved: your session has ended. Sign in, then save again.");
+  }
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message ?? result.error ?? "Could not save the change.");
+  if (!response.ok) throw new Error(result.message ?? "Not saved. Please try again.");
   return result;
 }
 
+const send = (method, path, body, type) => request(method, `admin/content/${path}`, body, type);
 const json = (method, path, value) => send(method, path, JSON.stringify(value), "application/json");
-async function serviceRequest(method, id, value) {
-  const token = getAdminToken();
-  if (!token) throw new Error("Sign in to edit site content.");
-  const response = await fetch(`${apiBase}/services${id ? `/${encodeURIComponent(id)}` : ""}`, {
-    method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    ...(value && { body: JSON.stringify(value) }),
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message ?? result.error ?? "Could not save the service.");
-  return result;
-}
+const serviceRequest = (method, id, value) =>
+  request(method, `services${id ? `/${encodeURIComponent(id)}` : ""}`, value && JSON.stringify(value), value && "application/json");
 const upload = (method, path, file) => send(method, path, file, file.type);
 const mediaId = (url) => {
   try { return new URL(url, window.location.href).pathname.split("/").pop(); }

@@ -12,7 +12,7 @@ export async function signIn(email, password) {
       signal: AbortSignal.timeout(10000),
     });
   } catch {
-    throw new Error("No response from the backend at port 5000. Start it with `make backend` from the project root, then try again.");
+    throw new Error("The website could not be reached. Check your internet connection, then try again.");
   }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.message || "Sign-in failed.");

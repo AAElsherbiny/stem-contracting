@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
 import PageHeader from "../../components/ui/PageHeader";
@@ -30,6 +30,13 @@ function Services() {
     return { group, item: group?.items[0] };
   });
 
+  const details = useRef(null);
+  function choose(group, item) {
+    setSel({ group, item });
+    // On phones the details are below the list, so bring them into view.
+    if (details.current.getBoundingClientRect().top > window.innerHeight / 2) details.current.scrollIntoView();
+  }
+
   // Keep selection valid if the API catalog changes after the page mounts.
   const selected = groups.find((group) => group.title === sel.group?.title) ?? groups[0];
   const selectedItem = selected?.items.includes(sel.item) ? sel.item : selected?.items[0];
@@ -53,7 +60,7 @@ function Services() {
                       <button
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setSel({ group, item })}
+                        onClick={() => choose(group, item)}
                         className={`flex h-[52px] w-full items-center border-l-[2.4px] px-6 text-left text-base leading-[22px] transition-colors ${
                           active
                             ? "border-gold-500 bg-cream-100 font-bold text-ink"
@@ -70,7 +77,7 @@ function Services() {
           ))}
         </div>
 
-        {selected && <article aria-live="polite" className="self-start overflow-hidden rounded-2xl bg-white shadow-card">
+        {selected && <article ref={details} aria-live="polite" className="scroll-mt-[92px] self-start overflow-hidden rounded-2xl bg-white shadow-card">
           {categoryPhotos.length ? <div className={`grid aspect-[672/378] w-full ${categoryPhotos.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
             {categoryPhotos.map((photo, index) => <img key={photo} src={photo} alt={`${selected.title} service ${index + 1}`} className="h-full min-h-0 w-full object-cover" />)}
           </div> : <Blueprint variant={selected.variant} label={selected.title} className="aspect-[672/378] w-full" />}
@@ -78,7 +85,7 @@ function Services() {
             <p className="text-[13px] leading-[23px] font-bold text-gold-700">{selected?.title}</p>
             <h2 className="title-lg mt-1">{selectedItem}</h2>
             {apiServices?.find((service) => service.name === selectedItem)?.description && <p className="text-body mt-4 text-muted">{apiServices.find((service) => service.name === selectedItem).description}</p>}
-            <Button to="/quote" className="mt-6">{copy.requestQuote || "Request a quote"}</Button>
+            <Button to={`/contact?service=${encodeURIComponent(selectedItem)}`} className="mt-6">{copy.contactUs || "Contact us"}</Button>
           </div>
         </article>}
       </section>

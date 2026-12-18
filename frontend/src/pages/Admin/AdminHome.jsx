@@ -8,7 +8,9 @@ import PhotoGrid, { checkFiles } from "./PhotoGrid";
 import PhotoSlot from "./PhotoSlot";
 import Section, { SaveBar, narrow } from "./Section";
 import Status from "./Status";
+import { useDraft, withDiscard } from "./unsaved";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
 function LogoSection() {
   const { logo } = useContent();
@@ -24,16 +26,17 @@ function LogoSection() {
   );
 }
 
-function HeroText() {
-  const { company, copy, steps } = useContent();
+const HeroText = withDiscard(function HeroText({ discard }) {
+  const { company, copy } = useContent();
   const [heroTitle, setHeroTitle] = useState(copy.heroTitle || company.tagline || company.brandName || company.name || "");
   const [heroText, setHeroText] = useState(copy.heroText ?? company.story ?? "");
   const { save, busy, status } = useSave();
+  const { dirty, markSaved } = useDraft([heroTitle, heroText]);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const nextCopy = { ...copy, heroTitle: heroTitle.trim(), heroText: heroText.trim() };
-    save(() => saveSite({ company, copy: nextCopy, steps }), "Main heading and text saved.");
+    if (await save(() => saveSite({ company, copy: nextCopy }), "Main heading and text saved.")) markSaved();
   }
 
   return (
@@ -43,11 +46,11 @@ function HeroText() {
           <Field label="Heading" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} maxLength={160} />
           <Field as="textarea" label="Text" value={heroText} onChange={(e) => setHeroText(e.target.value)} className="[&_textarea]:min-h-[130px]" />
         </div>
-        <SaveBar label="Save heading and text" busy={busy} status={status} />
+        <SaveBar label="Save heading and text" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
     </Section>
   );
-}
+});
 
 function Slider() {
   const { slider } = useContent();
@@ -60,28 +63,36 @@ function Slider() {
     if (ok && problem) setStatus({ error: true, text: problem });
   }
 
+  function remove(url) {
+    if (window.confirm("Remove this photo from the slider? It is deleted permanently.")) save(() => removeSliderPhoto(url), "Photo removed.");
+  }
+
   return (
     <Section title="Slider photos" note={`One slide per photo (${slider.length} now). With no photos, a line drawing is shown.`}>
-      <PhotoGrid photos={slider} onAdd={add} onRemove={(url) => save(() => removeSliderPhoto(url), "Photo removed.")} disabled={busy} />
+      <PhotoGrid photos={slider} onAdd={add} onRemove={remove} disabled={busy} />
       <Status busy={busy} status={status} />
     </Section>
   );
 }
 
-function Stats() {
+const Stats = withDiscard(function Stats({ discard }) {
   const { stats } = useContent();
   const { save, busy, status, setStatus } = useSave();
   const [visible, setVisible] = useState(stats.visible);
   const [items, setItems] = useState(() => stats.items.map((s, id) => ({ ...s, id })));
 
+  const { dirty, markSaved } = useDraft([visible, items]);
+
   const change = (next) => { setItems(next); setStatus(null); };
   const edit = (id, key, value) => change(items.map((s) => (s.id === id ? { ...s, [key]: value } : s)));
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const filled = items.filter((s) => s.value.trim() || s.label.trim()); // empty rows are not stored
-    setItems(filled);
-    save(() => saveStats({ visible, items: filled }), "Statistics saved.");
+    if (await save(() => saveStats({ visible, items: filled }), "Statistics saved.")) {
+      setItems(filled);
+      markSaved([visible, filled]);
+    }
   }
 
   return (
@@ -95,25 +106,25 @@ function Stats() {
           <ul className="space-y-4">
             {items.map((s, i) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3">
-                <input aria-label={`Number ${i + 1}`} placeholder="Number" value={s.value} onChange={(e) => edit(s.id, "value", e.target.value)} className={`${inputClass} h-[50px] sm:w-40`} />
-                <input aria-label={`Label ${i + 1}`} placeholder="Label" value={s.label} onChange={(e) => edit(s.id, "label", e.target.value)} className={`${inputClass} h-[50px] min-w-0 flex-1`} />
+                <input aria-label={`Number ${i + 1}`} placeholder="Number" maxLength={32} value={s.value} onChange={(e) => edit(s.id, "value", e.target.value)} className={`${inputClass} h-[50px] sm:w-40`} />
+                <input aria-label={`Label ${i + 1}`} placeholder="Label" maxLength={80} value={s.label} onChange={(e) => edit(s.id, "label", e.target.value)} className={`${inputClass} h-[50px] min-w-0 flex-1`} />
                 <Button variant="outline" size="sm" onClick={() => change(items.filter((x) => x.id !== s.id))} aria-label={`Remove statistic ${i + 1}`}>Remove</Button>
               </li>
             ))}
           </ul>
-          <Button variant="outline" size="sm" onClick={() => change([...items, { id: Date.now(), value: "", label: "" }])}>+ Add statistic</Button>
+          <Button variant="outline" size="sm" disabled={items.length >= 12} onClick={() => change([...items, { id: Date.now(), value: "", label: "" }])}>+ Add statistic</Button>
         </div>
-        <SaveBar label="Save statistics" busy={busy} status={status} />
+        <SaveBar label="Save statistics" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
     </Section>
   );
-}
+});
 
 // Same order as the home page, from top to bottom.
 export default function AdminHome() {
   return (
     <>
-      <PageHeader title="Home page">The company text, services and projects further down the home page are edited in their own tabs.</PageHeader>
+      <PageHeader title="Home page">The company text, services and projects further down the home page are edited in their own tabs. <ViewPage to="/" /></PageHeader>
       <LogoSection />
       <HeroText />
       <Slider />

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import Button from "../components/ui/Button";
 import { loadContent } from "./api";
 
 const ContentContext = createContext(null);
@@ -9,11 +10,21 @@ export function ContentProvider({ children }) {
   const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(async () => setContent(await loadContent()), []);
-  useEffect(() => {
+  const start = useCallback(() => {
+    setFailed(false);
     refresh().catch(() => setFailed(true));
   }, [refresh]);
+  useEffect(start, [start]);
 
-  if (failed) return <main role="alert" className="wrap py-16">The site content could not be loaded. Check that the frontend server is running, then reload.</main>;
+  if (failed) {
+    return (
+      <main role="alert" className="wrap py-16">
+        <h1 className="title-lg">The website could not be loaded</h1>
+        <p className="text-body mt-4 mb-6 text-muted">Check your internet connection, then try again.</p>
+        <Button onClick={start}>Try again</Button>
+      </main>
+    );
+  }
   if (!content) return <main role="status" aria-live="polite" className="wrap py-16">Loading STEM Contracting…</main>;
   return <ContentContext.Provider value={{ ...content, refresh }}>{children}</ContentContext.Provider>;
 }

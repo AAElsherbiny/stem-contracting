@@ -7,28 +7,29 @@ import PageHeader from "../../components/ui/PageHeader";
 import Section, { SaveBar } from "./Section";
 import useReorder, { rowClass } from "./useReorder";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
 export default function AdminProjects() {
-  const { projects, company, copy, steps } = useContent();
+  const { projects, company, copy } = useContent();
   const { save, busy, status } = useSave();
-  const { order, dragging, dragProps, moveButtons } = useReorder(projects);
+  const { order, dirty, discard, dragging, dragProps, moveButtons } = useReorder(projects);
 
   function submit(event) {
     event.preventDefault();
     const nextCopy = { ...copy, projectOrder: order.map((project) => project.id) };
     delete nextCopy.featuredProjectFirst;
-    save(() => saveSite({ company, copy: nextCopy, steps }), "Project order saved.");
+    save(() => saveSite({ company, copy: nextCopy }), "Project order saved.");
   }
 
   function remove(p) {
-    if (window.confirm(`Delete the project “${p.title}” and its photos?`)) {
+    if (window.confirm(`Delete the project “${p.title}” and its photos? This cannot be undone.`)) {
       save(() => deleteProject(p.id), `“${p.title}” was deleted.`);
     }
   }
 
   return (
     <>
-      <PageHeader title="Projects">Shown on the Projects page, the home page and the About page.</PageHeader>
+      <PageHeader title="Projects">Shown on the Projects page, the home page and the About page. <ViewPage to="/projects" /></PageHeader>
 
       <form onSubmit={submit}>
         <Section
@@ -50,14 +51,14 @@ export default function AdminProjects() {
                   {moveButtons(p.id, p.title)}
                   <div className="flex gap-2">
                     <Button to={`/admin/projects/${encodeURIComponent(p.id)}`} variant="outline" size="sm" aria-label={`Edit ${p.title}`}>Edit</Button>
-                    <Button variant="outline" size="sm" disabled={busy} onClick={() => remove(p)} aria-label={`Delete ${p.title}`}>Delete</Button>
+                    <Button variant="danger" size="sm" disabled={busy} onClick={() => remove(p)} aria-label={`Delete ${p.title}`}>Delete</Button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : <p className="text-body text-muted">No projects yet. Add your first one.</p>}
         </Section>
-        <SaveBar sticky label="Save project order" busy={busy} status={status} />
+        <SaveBar sticky label="Save project order" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
     </>
   );

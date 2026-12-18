@@ -24,19 +24,23 @@ export default function Section({ title, note, actions, children }) {
 
 // Every form ends the same way: save, other buttons, then the result.
 // `sticky` is for long pages: a full-width bar that stays at the bottom of the screen.
-export function SaveBar({ label, busy, status, sticky, children }) {
+export function SaveBar({ label, busy, status, sticky, dirty, discard, children }) {
   const buttons = (
     <>
       <Button type="submit" disabled={busy}>{label}</Button>
+      {discard && dirty && !busy && (
+        <Button variant="outline" onClick={() => { if (window.confirm("Discard your unsaved changes?")) discard(); }}>Discard changes</Button>
+      )}
       {children}
     </>
   );
+  const shown = dirty && !status?.error ? { text: "You have unsaved changes." } : status;
   if (sticky) {
     return (
       <div className="sticky bottom-0 z-10 border-t border-line bg-white">
         <div className="wrap flex flex-wrap items-center gap-x-4 gap-y-2 py-3 [&_p]:mt-0">
           {buttons}
-          <Status busy={busy} status={status} />
+          <Status busy={busy} status={shown} />
         </div>
       </div>
     );
@@ -44,7 +48,7 @@ export function SaveBar({ label, busy, status, sticky, children }) {
   return (
     <div className="mt-8">
       <div className="flex flex-wrap gap-4">{buttons}</div>
-      <Status busy={busy} status={status} />
+      <Status busy={busy} status={shown} />
     </div>
   );
 }

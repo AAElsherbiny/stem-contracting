@@ -6,6 +6,7 @@ import Field from "../../components/ui/Field";
 import Button from "../../components/ui/Button";
 import PageHeader from "../../components/ui/PageHeader";
 import Section, { SaveBar, narrow } from "./Section";
+import { useUnsaved } from "./unsaved";
 import useSave from "./useSave";
 
 const NEW_CATEGORY = "__new__";
@@ -21,6 +22,8 @@ export default function AdminServiceForm() {
 function Form({ service, services }) {
   const navigate = useNavigate();
   const { save, busy, status } = useSave();
+  const [dirty, setDirty] = useState(false);
+  const leave = useUnsaved(dirty);
   const categories = [...new Set(services.map((item) => item.category).filter(Boolean))].sort();
   const [category, setCategory] = useState(service?.category || categories[0] || NEW_CATEGORY);
   const addingCategory = category === NEW_CATEGORY;
@@ -28,12 +31,15 @@ function Form({ service, services }) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const ok = await save(() => service ? updateService(service.id, values) : createService(values));
-    if (ok) navigate("/admin/services");
+    if (ok) {
+      leave();
+      navigate("/admin/services");
+    }
   }
   return (
     <>
       <PageHeader title={service?.name || "New service"}>{service ? "Edit this service." : "It appears on the website as soon as you publish it."}</PageHeader>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onChange={() => setDirty(true)}>
         <Section title="Service details">
           <div className={narrow}>
             <Field label="Category" as="select" value={category} onChange={(event) => setCategory(event.target.value)}>
@@ -41,10 +47,10 @@ function Form({ service, services }) {
             </Field>
             {addingCategory ? <Field label="New category name" name="category" maxLength={100} required autoFocus /> : <input type="hidden" name="category" value={category} />}
             <Field label="Service name" name="name" defaultValue={service?.name} maxLength={160} required />
-            <Field label="Description" as="textarea" name="description" defaultValue={service?.description} maxLength={2000} className="[&_textarea]:min-h-[130px]" />
+            <Field label="Description (optional)" as="textarea" name="description" defaultValue={service?.description} maxLength={2000} className="[&_textarea]:min-h-[130px]" />
           </div>
         </Section>
-        <SaveBar sticky label={service ? "Save changes" : "Publish service"} busy={busy} status={status}>
+        <SaveBar sticky label={service ? "Save changes" : "Publish service"} busy={busy} status={status} dirty={dirty}>
           <Button to="/admin/services" variant="outline">Cancel</Button>
         </SaveBar>
       </form>

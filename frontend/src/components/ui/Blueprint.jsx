@@ -29,15 +29,6 @@ const shapes = {
       <rect x="290" y="190" width="50" height="50" fill="#fff" />
     </>
   ),
-  crane: (
-    <>
-      <rect x="90" y="120" width="120" height="120" fill="#fff" />
-      <path d="M105 140h90M105 170h90M105 200h90M135 130v100M165 130v100" />
-      <path d="M250 240V50M280 240V50M250 80l30 30M250 120l30 30M250 160l30 30M250 200l30 30" />
-      <path d="M110 50h230M110 50v50" stroke="#d2a84c" strokeWidth="3" />
-      <rect x="100" y="100" width="20" height="14" fill="#fff" />
-    </>
-  ),
   interior: (
     <>
       <rect x="80" y="70" width="240" height="170" fill="#fff" />
@@ -45,20 +36,13 @@ const shapes = {
       <path d="M140 150h30" stroke="#d2a84c" strokeWidth="3" />
     </>
   ),
-  solar: (
-    <>
-      <circle cx="320" cy="70" r="22" fill="#fff" stroke="#d2a84c" strokeWidth="3" />
-      <path d="M70 230l30-70h80l-30 70zM160 230l30-70h80l-30 70zM250 230l30-70h80l-30 70z" fill="#fff" />
-      <path d="M85 195h80M175 195h80M265 195h80" />
-    </>
-  ),
 };
 
 const skyline = [96, 159, 99, 162, 102, 165, 105, 168]; // x-offset-free bar heights from the Figma skyline
 
-export default function Blueprint({ variant = "building", label = "Illustration", photo, className = "" }) {
+export default function Blueprint({ variant = "building", label = "Illustration", photo, loading, className = "" }) {
   if (photo) {
-    return <img src={photo} alt={label} className={`block object-cover ${className}`} />;
+    return <img src={photo} alt={label} loading={loading} className={`block object-cover ${className}`} />;
   }
   return (
     <svg

@@ -7,7 +7,9 @@ import Button from "../../components/ui/Button";
 import PhotoGrid, { checkFiles } from "./PhotoGrid";
 import PageHeader from "../../components/ui/PageHeader";
 import Section, { SaveBar, narrow } from "./Section";
+import { useUnsaved } from "./unsaved";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
 const NEW_CATEGORY = "__new__";
 
@@ -28,6 +30,10 @@ function Form({ project }) {
   const { save, busy, status, setStatus } = useSave();
   const [added, setAdded] = useState([]); // { file, url }
   const [removed, setRemoved] = useState([]); // saved photo URLs
+
+  const [edited, setEdited] = useState(false);
+  const dirty = edited || added.length > 0 || removed.length > 0;
+  const leave = useUnsaved(dirty);
 
   const { projects } = useContent();
   const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))].sort();
@@ -90,17 +96,20 @@ function Form({ project }) {
         }
       }
     });
-    if (ok) navigate("/admin/projects");
+    if (ok) {
+      leave();
+      navigate("/admin/projects");
+    }
   }
 
   // Same order as the project's public page.
   return (
     <>
-      <PageHeader title={project?.title || "New project"}>{project ? "Edit this project. Nothing changes, including photos, until you select Save changes." : "It appears on the website as soon as you publish it."}</PageHeader>
-      <form onSubmit={onSubmit}>
+      <PageHeader title={project?.title || "New project"}>{project ? <>Nothing changes, including photos, until you select Save changes. <ViewPage to={`/projects/${encodeURIComponent(project.id)}`} /></> : "It appears on the website as soon as you publish it."}</PageHeader>
+      <form onSubmit={onSubmit} onChange={(e) => { if (e.target.type !== "file") setEdited(true); }}>
         <Section title="Title">
           <div className={narrow}>
-            <Field label="Project name" name="title" defaultValue={project?.title} required />
+            <Field label="Project name" name="title" defaultValue={project?.title} maxLength={160} required />
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-6">
                 <Field label="Category" as="select" name={addingCategory ? undefined : "category"} value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -109,7 +118,7 @@ function Form({ project }) {
                 </Field>
                 {addingCategory && <Field label="New category name" name="category" maxLength={100} required autoFocus />}
               </div>
-              <Field label="Location" name="place" defaultValue={project?.place} />
+              <Field label="Location (optional)" name="place" defaultValue={project?.place} maxLength={180} />
             </div>
           </div>
         </Section>
@@ -120,8 +129,8 @@ function Form({ project }) {
 
         <Section title="Overview">
           <div className={narrow}>
-            <Field label="Overview (optional)" as="textarea" name="overview" defaultValue={project?.overview} className="[&_textarea]:min-h-[130px]" />
-            <Field label="Scope of work" as="textarea" name="text" defaultValue={project?.text} required />
+            <Field label="Overview (optional)" as="textarea" name="overview" defaultValue={project?.overview} maxLength={4000} className="[&_textarea]:min-h-[130px]" />
+            <Field label="Scope of work" as="textarea" name="text" defaultValue={project?.text} maxLength={4000} required />
             <Field label="Highlights (optional, one per line)" as="textarea" name="highlights" defaultValue={project?.highlights.join("\n")} placeholder={"312 units\n4,500 m² retail"} />
           </div>
         </Section>
@@ -129,12 +138,12 @@ function Form({ project }) {
         <Section title="At a glance">
           <div className={narrow}>
             <div className="grid gap-6 sm:grid-cols-2">
-              <Field label="Client" name="client" defaultValue={project?.client} />
-              <Field label="Duration" name="duration" defaultValue={project?.duration} placeholder="e.g. 8 months" />
+              <Field label="Client (optional)" name="client" defaultValue={project?.client} maxLength={180} />
+              <Field label="Duration (optional)" name="duration" defaultValue={project?.duration} maxLength={80} placeholder="e.g. 8 months" />
             </div>
           </div>
         </Section>
-        <SaveBar sticky label={project ? "Save changes" : "Publish project"} busy={busy} status={status}>
+        <SaveBar sticky label={project ? "Save changes" : "Publish project"} busy={busy} status={status} dirty={dirty}>
           <Button to="/admin/projects" variant="outline">Cancel</Button>
         </SaveBar>
       </form>

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
+import useTitle from "../../components/useTitle";
 import Button from "../../components/ui/Button";
 import CarouselControls from "../../components/ui/CarouselControls";
 import ProjectCard from "../../components/ui/ProjectCard";
-import { categoryVariant } from "../../data/siteData";
 import PlaceholderPage from "../PlaceholderPage";
 
 export default function ProjectDetailPage() {
@@ -16,6 +16,7 @@ function Detail({ id }) {
   const { projects: all, copy = {} } = useContent();
   const p = all.find((x) => x.id === id);
   const [i, setI] = useState(0);
+  useTitle(p ? p.title : "Project not found");
 
   if (!p) return <PlaceholderPage title="Project not found" notFound />;
 
@@ -28,7 +29,7 @@ function Detail({ id }) {
   return (
     <>
       <section className="wrap pt-12 lg:pt-[111px]">
-        <Link to="/projects" className="text-body font-bold text-gold-700 hover:text-ink">← {copy.allProjects || "All projects"}</Link>
+        <Link to="/projects" className="text-body inline-block font-bold text-gold-700 hover:text-ink">← {copy.allProjects || "All projects"}</Link>
         <h1 className="title-page mt-4">{p.title}</h1>
         <p className="text-body mt-2 text-muted">{p.category}{p.place && ` · ${p.place}`}</p>
 

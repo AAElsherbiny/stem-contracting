@@ -1,12 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export default function Layout() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
+  const main = useRef(null);
+  const shown = useRef(pathname);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!state?.keepScroll) window.scrollTo(0, 0);
+    if (shown.current !== pathname) main.current.focus({ preventScroll: true }); // start reading at the new page
+    shown.current = pathname;
   }, [pathname, search]);
 
   return (
@@ -21,7 +25,7 @@ export default function Layout() {
 
       <Navbar />
 
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main ref={main} id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
 

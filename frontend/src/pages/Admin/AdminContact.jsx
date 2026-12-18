@@ -5,18 +5,21 @@ import Button from "../../components/ui/Button";
 import Field from "../../components/ui/Field";
 import PageHeader from "../../components/ui/PageHeader";
 import Section, { SaveBar, narrow } from "./Section";
+import { useDraft, withDiscard } from "./unsaved";
 import useSave from "./useSave";
+import ViewPage from "./ViewPage";
 
-export default function AdminContact() {
-  const { company, copy, steps } = useContent();
+export default withDiscard(function AdminContact({ discard }) {
+  const { company, copy } = useContent();
   const contact = company.contact || {};
   const [offices, setOffices] = useState(() => (contact.offices || []).map((item, id) => ({ ...item, key: id })));
   const [phones, setPhones] = useState(() => (contact.phones || []).map((item, id) => ({ ...item, key: id })));
   const [emails, setEmails] = useState(() => (contact.emails || []).map((email, id) => ({ key: id, email })));
   const [whatsapp, setWhatsapp] = useState(contact.whatsapp || "");
   const { save, busy, status } = useSave();
+  const { dirty, markSaved } = useDraft([offices, phones, emails, whatsapp]);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const nextContact = {
       ...contact,
@@ -26,13 +29,13 @@ export default function AdminContact() {
       whatsapp: whatsapp.trim(),
     };
     const nextCompany = { ...company, contact: nextContact };
-    save(() => saveSite({ company: nextCompany, copy, steps }), "Contact information saved across the site.");
+    if (await save(() => saveSite({ company: nextCompany, copy }), "Contact information saved across the site.")) markSaved();
   }
 
   // Same order as the Contact page.
   return (
     <>
-      <PageHeader title="Contact">All of these are shown on the Contact page. The bottom of every page shows the offices, the first two phone numbers and the first email.</PageHeader>
+      <PageHeader title="Contact">All of these are shown on the Contact page. The bottom of every page shows the offices, the first two phone numbers and the first email. <ViewPage to="/contact" /></PageHeader>
       <form onSubmit={submit}>
         <Section title="Address">
           <div className={narrow}>
@@ -64,7 +67,7 @@ export default function AdminContact() {
             {phones.map((phone, i) => (
               <div key={phone.key} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
                 <Field label={`Label ${i + 1}`} value={phone.label || ""} onChange={(event) => setPhones(phones.map((item) => item.key === phone.key ? { ...item, label: event.target.value } : item))} placeholder="Egypt" />
-                <Field label="Phone number" type="tel" value={phone.number || ""} onChange={(event) => setPhones(phones.map((item) => item.key === phone.key ? { ...item, number: event.target.value } : item))} />
+                <Field label="Phone number" type="tel" required={Boolean(phone.label?.trim())} value={phone.number || ""} onChange={(event) => setPhones(phones.map((item) => item.key === phone.key ? { ...item, number: event.target.value } : item))} />
                 <Button variant="outline" size="sm" className="justify-self-start" aria-label={`Remove phone ${i + 1}`} onClick={() => setPhones(phones.filter((item) => item.key !== phone.key))}>Remove</Button>
               </div>
             ))}
@@ -74,11 +77,11 @@ export default function AdminContact() {
 
         <Section title="WhatsApp">
           <div className={narrow}>
-            <Field label="WhatsApp number (optional)" type="tel" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} />
+            <Field label="WhatsApp number with country code (optional)" type="tel" placeholder="e.g. +20 10 1234 5678" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} />
           </div>
         </Section>
-        <SaveBar sticky label="Save contact information" busy={busy} status={status} />
+        <SaveBar sticky label="Save contact information" busy={busy} status={status} dirty={dirty} discard={discard} />
       </form>
     </>
   );
-}
+});
