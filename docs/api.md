@@ -12,7 +12,7 @@ Returns the site logo/profile URLs, homepage slider and story photo URLs, statis
 
 ## `GET /api/projects`
 
-Returns a JSON array of project records. All filters are optional and can be combined:
+Returns a JSON array of project records from MongoDB, newest first. `images` holds `/api/media/:id` paths. Without a database connection, all `/api/projects` endpoints return `503`. All filters are optional and can be combined:
 
 | Query | Behavior |
 |---|---|

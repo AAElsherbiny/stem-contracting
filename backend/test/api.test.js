@@ -19,10 +19,12 @@ test('serves catalog endpoints and handles inquiry request cases', async (t) => 
   assert.equal(health.response.status, 200);
   assert.deepEqual(health.body, { status: 'ok' });
 
-  const projects = await get('/api/projects?country=Egypt&featured=true');
-  assert.equal(projects.response.status, 200);
-  assert.ok(projects.body.length > 0);
-  assert.ok(projects.body.every((project) => project.country === 'Egypt' && project.featured));
+  // Projects live in MongoDB, which these tests run without.
+  for (const path of ['/api/projects?country=Egypt', '/api/projects/filters', '/api/projects/any-project']) {
+    const projects = await get(path);
+    assert.equal(projects.response.status, 503);
+    assert.equal(projects.body.code, 'CONTENT_STORAGE_UNAVAILABLE');
+  }
 
   const services = await get('/api/services?category=electrical');
   assert.equal(services.response.status, 200);
@@ -32,14 +34,6 @@ test('serves catalog endpoints and handles inquiry request cases', async (t) => 
   const company = await get('/api/company');
   assert.equal(company.response.status, 200);
   assert.ok(company.body.name);
-
-  const filters = await get('/api/projects/filters');
-  assert.equal(filters.response.status, 200);
-  assert.ok(filters.body.categories.includes('Electrical'));
-
-  const missing = await get('/api/projects/not-a-real-project');
-  assert.equal(missing.response.status, 404);
-  assert.deepEqual(missing.body, { message: 'Project not found' });
 
   const invalidInquiry = await fetch(`${baseUrl}/api/inquiries`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',

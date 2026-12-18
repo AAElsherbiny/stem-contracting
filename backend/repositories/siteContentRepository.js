@@ -33,11 +33,6 @@ async function findProject(slug) {
   return AdminProject.findOne({ slug }).lean();
 }
 
-async function ensureProject(project) {
-  assertConnected();
-  return AdminProject.updateOne({ slug: project.slug }, { $setOnInsert: project }, { upsert: true });
-}
-
 async function createProject(project) {
   assertConnected();
   return AdminProject.create(project);
@@ -55,7 +50,7 @@ async function deleteProject(slug) {
 }
 
 function defaultContent() {
-  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] }, hiddenProjects: [] };
+  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] } };
 }
 
-module.exports = { get, save, listAdminProjects, findProject, ensureProject, createProject, updateProject, deleteProject, defaultContent };
+module.exports = { assertConnected, get, save, listAdminProjects, findProject, createProject, updateProject, deleteProject, defaultContent };

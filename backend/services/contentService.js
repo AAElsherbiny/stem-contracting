@@ -1,6 +1,5 @@
 const repository = require('../repositories/siteContentRepository');
 const media = require('../repositories/mediaRepository');
-const projectsRepository = require('../repositories/projectsRepository');
 const AppError = require('../errors/AppError');
 
 const MAX_STATS = 12;
@@ -8,8 +7,7 @@ const allowedMime = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif
 
 async function getPublicContent(req) {
   const content = await repository.get();
-  const savedProjects = await repository.listAdminProjects();
-  const projects = mergeProjects(savedProjects, content, req);
+  const projects = (await repository.listAdminProjects()).map((project) => toPublicProject(project, content, req));
   return {
     configured: content.configured,
     storageAvailable: content.storageAvailable,
@@ -24,53 +22,16 @@ async function getPublicContent(req) {
 
 function assetUrl(req, id) {
   if (!id) return null;
-  // Built-in photos are stored as /images/... paths; uploads are stored as media IDs.
-  const path = id.startsWith('/') ? id : `/api/media/${id}`;
-  return `${req.protocol}://${req.get('host')}${path}`;
+  return `${req.protocol}://${req.get('host')}/api/media/${id}`;
 }
 
-// A built-in catalog project in the shape the site and the admin panel use.
-function fromCatalog(project) {
+function toPublicProject({ _id, __v, ...project }, content, req) {
   return {
-    slug: project.slug,
-    title: project.title,
-    category: project.category,
-    place: project.location || project.country || '',
-    text: project.scope || '',
-    overview: '',
-    client: project.client || '',
-    duration: project.duration || '',
-    highlights: [],
-    photos: project.images || [],
-  };
-}
-
-// New projects come first, then the catalog in its own order. A saved copy replaces
-// its catalog entry, and a deleted catalog project stays hidden.
-function mergeProjects(savedProjects, content, req) {
-  const saved = new Map(savedProjects.map(({ _id, __v, ...project }) => [project.slug, project]));
-  const catalog = projectsRepository.list();
-  const catalogSlugs = new Set(catalog.map((project) => project.slug));
-  const hidden = new Set(content.hiddenProjects);
-  return [
-    ...[...saved.values()].filter((project) => !catalogSlugs.has(project.slug)),
-    ...catalog
-      .filter((project) => saved.has(project.slug) || !hidden.has(project.slug))
-      .map((project) => saved.get(project.slug) || fromCatalog(project)),
-  ].map((project) => ({
     ...project,
     id: project.slug,
     editable: content.storageAvailable,
     photos: (project.photos || []).map((id) => assetUrl(req, id)),
-  }));
-}
-
-// Copies a catalog project into the database the first time it is changed.
-async function ensureSaved(slug) {
-  const project = projectsRepository.findBySlug(slug);
-  if (!project) return;
-  const content = await repository.get();
-  if (!content.hiddenProjects.includes(slug)) await repository.ensureProject(fromCatalog(project));
+  };
 }
 
 async function saveStats(input) {
@@ -86,7 +47,6 @@ async function uploadAsset(req, slot = null) {
   if (!allowedMime.has(contentType)) throw new AppError('Use a JPG, PNG, WEBP, GIF or AVIF image.', 415, 'UNSUPPORTED_MEDIA_TYPE');
   if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new AppError('The image is empty.', 400, 'EMPTY_UPLOAD');
   if (req.body.length > 25 * 1024 * 1024) throw new AppError('Image must be 25 MB or smaller.', 413, 'UPLOAD_TOO_LARGE');
-  if (slot?.type === 'project') await ensureSaved(slot.slug);
   const created = await media.create(req.body, `${Date.now()}.${extension(contentType)}`, contentType);
   if (slot?.type === 'slider') {
     const content = await repository.get();
@@ -116,14 +76,11 @@ async function removeAsset(id, context = {}) {
     story[context.number - 1] = null;
     await repository.save({ story });
   } else if (context.type === 'project') {
-    await ensureSaved(context.slug);
     const current = await repository.findProject(context.slug);
     if (!current) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
-    // The URL ends in the media ID, or in the file name of a built-in photo.
-    const stored = current.photos.find((photo) => photo.split('/').pop() === id);
-    if (!stored) throw new AppError('Image not found.', 404, 'MEDIA_NOT_FOUND');
-    await repository.updateProject(context.slug, { $pull: { photos: stored } });
-    return media.remove(stored);
+    if (!current.photos.includes(id)) throw new AppError('Image not found.', 404, 'MEDIA_NOT_FOUND');
+    await repository.updateProject(context.slug, { $pull: { photos: id } });
+    return media.remove(id);
   }
   return media.remove(id);
 }
@@ -142,11 +99,10 @@ function cleanProject(input = {}) {
 
 async function createProject(input) {
   const project = cleanProject(input);
-  let saved;
-  const content = await repository.get();
-  if (projectsRepository.findBySlug(project.slug) && !content.hiddenProjects.includes(project.slug)) {
+  if (await repository.findProject(project.slug)) {
     throw new AppError('A project with this name already exists.', 409, 'PROJECT_ALREADY_EXISTS');
   }
+  let saved;
   try { saved = await repository.createProject(project); }
   catch (error) {
     if (error.code === 11000) throw new AppError('A project with this name already exists.', 409, 'PROJECT_ALREADY_EXISTS');
@@ -158,7 +114,6 @@ async function createProject(input) {
 async function updateProject(slug, input) {
   const project = cleanProject(input);
   delete project.slug;
-  await ensureSaved(slug);
   const saved = await repository.updateProject(slug, project);
   if (!saved) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
   return saved;
@@ -166,14 +121,8 @@ async function updateProject(slug, input) {
 
 async function deleteProject(slug) {
   const project = await repository.deleteProject(slug);
-  let hid = false;
-  if (projectsRepository.findBySlug(slug)) {
-    const content = await repository.get();
-    hid = !content.hiddenProjects.includes(slug);
-    if (hid) await repository.save({ hiddenProjects: [...content.hiddenProjects, slug] });
-  }
-  if (!project && !hid) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
-  await Promise.all((project?.photos || []).map((id) => media.remove(id)));
+  if (!project) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
+  await Promise.all((project.photos || []).map((id) => media.remove(id)));
 }
 
 async function serveMedia(id, res) {

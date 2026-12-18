@@ -1,27 +1,29 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const projectsService = require('../services/projectsService');
+const { createProjectsService } = require('../services/projectsService');
 
-test('lists projects using combined case-insensitive filters and search', () => {
-  const projects = projectsService.list({
-    country: 'egypt',
-    category: 'electrical',
-    featured: 'true',
-    search: 'transformer',
-  });
-  assert.ok(projects.length > 0);
-  assert.ok(projects.every((project) =>
-    project.country === 'Egypt' && project.category === 'Electrical' && project.featured &&
-    `${project.title} ${project.client} ${project.scope}`.toLowerCase().includes('transformer')
-  ));
+const projects = [
+  { slug: 'transformer', title: 'Service Transformer', client: 'Eco Steel', location: 'Sadat City', country: 'Egypt', category: 'Electrical', type: 'Maintenance', scope: 'Testing', featured: true },
+  { slug: 'fuses', title: 'Low-Voltage Fuses', client: 'SIDPEC', location: null, country: 'Egypt', category: 'Electrical', type: 'Supply', scope: 'Supply of fuses', featured: false },
+  { slug: 'villa', title: 'Residential Villa', client: '', location: 'Jeddah', country: 'Saudi Arabia', category: 'Civil & Architectural', type: '', scope: 'Transformer room and finishing', featured: true },
+];
+const service = createProjectsService({
+  list: async () => projects,
+  findBySlug: async (slug) => projects.find((project) => project.slug === slug) || null,
 });
 
-test('returns sorted unique filter values and looks up projects by slug', () => {
-  const filters = projectsService.getFilters();
-  for (const values of Object.values(filters)) {
-    assert.deepEqual(values, [...new Set(values)].sort());
-  }
-  assert.equal(projectsService.getBySlug('unknown-slug'), null);
-  assert.equal(projectsService.getBySlug('service-transformer-1600kva-eco-steel').title,
-    'Inspection, Repair and Testing of a 1600 kVA Service Transformer');
+test('lists projects using combined case-insensitive filters and search', async () => {
+  const found = await service.list({ country: 'egypt', category: 'electrical', featured: 'true', search: 'TRANSFORMER' });
+  assert.deepEqual(found.map((project) => project.slug), ['transformer']);
+  assert.equal((await service.list()).length, 3);
+});
+
+test('returns sorted unique filter values and looks up projects by slug', async () => {
+  assert.deepEqual(await service.getFilters(), {
+    categories: ['Civil & Architectural', 'Electrical'],
+    countries: ['Egypt', 'Saudi Arabia'],
+    types: ['Maintenance', 'Supply'],
+  });
+  assert.equal(await service.getBySlug('unknown-slug'), null);
+  assert.equal((await service.getBySlug('fuses')).title, 'Low-Voltage Fuses');
 });

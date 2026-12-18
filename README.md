@@ -9,7 +9,7 @@ The API is split into four layers so HTTP handling, business rules and storage c
 - `controllers/` translates request data into service calls and formats HTTP responses.
 - `services/` contains filtering, validation and application workflows.
 - `repositories/` provides the data access boundary for static catalog data and MongoDB models.
-- `data/` contains the current company, project and service catalog content.
+- `data/` contains the current company and service content. Projects are stored in MongoDB.
 
 When adding an endpoint, keep its route thin, put request/response handling in a controller, business rules in a service, and persistence in a repository.
 
@@ -51,10 +51,10 @@ Files used only in production (the HTTPS server, PM2 settings and business card 
 From `backend/`, run `npm test`. Tests use Node's built-in test runner and cover configuration validation, project rules, inquiry workflows, storage-unavailable behavior and HTTP endpoints. They do not require MongoDB or SMTP credentials.
 
 ### Environment variables
-See `backend/.env.example` and `frontend/.env.example`. Startup checks `PORT` (integer 1–65535), `CLIENT_ORIGIN` (comma-separated HTTP(S) origins), and `TRUST_PROXY` (`0` or `1`). Admin login requires `ADMIN_EMAIL`, a `salt:hash` value in `ADMIN_PASSWORD_HASH`, and `ADMIN_TOKEN_SECRET` (at least 32 characters). Email settings are optional, but if any are supplied then SMTP host, port, credentials, sender and recipient must all be set. Never commit `.env`. Without `MONGODB_URI` the API runs, but inquiry submission and content editing return `503`. Without email settings, inquiries are stored without attempting notification.
+See `backend/.env.example` and `frontend/.env.example`. Startup checks `PORT` (integer 1–65535), `CLIENT_ORIGIN` (comma-separated HTTP(S) origins), and `TRUST_PROXY` (`0` or `1`). Admin login requires `ADMIN_EMAIL`, a `salt:hash` value in `ADMIN_PASSWORD_HASH`, and `ADMIN_TOKEN_SECRET` (at least 32 characters). Email settings are optional, but if any are supplied then SMTP host, port, credentials, sender and recipient must all be set. Never commit `.env`. Without `MONGODB_URI` the API runs, but no projects are shown, and the projects API, inquiry submission and content editing return `503`. Without email settings, inquiries are stored without attempting notification.
 
 ### Images
-Project photos are served at /images/<project-slug>/<n>.jpg (files in backend/public/images). The current photos are cropped from the company brochure and are placeholders until the originals are available. Replace the files and keep the same names.
+Project photos are stored in MongoDB (GridFS) and served at /api/media/<id>. Add, replace or remove them in the admin panel. Most current photos are cropped from the company brochure and are placeholders until the originals are available.
 
 ### API
 | Method | Route | Purpose |
@@ -74,7 +74,7 @@ Responses: 201 {success, message} | 400 {success:false, errors:{field: message}}
 `serviceType` must be exactly one of the `name` values from GET /api/services, otherwise the response is 400.
 
 ### Data models
-- Project: id, slug, title, client, location (can be null), country, category, type, scope, duration, featured, images[]
+- Project: id, slug, title, client, location (can be null), country, category, type, scope, duration, featured, images[]. Stored in MongoDB (`adminprojects`)
 - Service: id, slug, name, category, description
 - Inquiry (MongoDB): name, email, phone, serviceType, message, status (new/contacted/closed), createdAt
 

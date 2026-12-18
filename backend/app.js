@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 const errorHandler = require('./middleware/errorHandler');
 const ensureBody = require('./middleware/ensureBody');
 
@@ -20,7 +19,6 @@ function createApp({ allowedOrigins = ['http://localhost:5173'], trustProxy = fa
   app.use('/api/content', contentRoutes.publicRouter);
   app.use('/api/admin/content', contentRoutes.adminRouter);
   app.use('/api/company', require('./routes/company'));
-  app.use('/images', express.static(path.join(__dirname, 'public/images')));
   app.get('/api/media/:id', require('./controllers/contentController').media);
 
   app.get('/api/health', (req, res) => {
