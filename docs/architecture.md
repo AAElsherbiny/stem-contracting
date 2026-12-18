@@ -1,0 +1,108 @@
+# Architecture
+
+## Overview
+
+```
+Browser
+  │
+  ├── website files (React) ─── frontend/
+  │
+  └── /backend-api/* ────────── backend/ (Express)
+                                  ├── company and services: files in backend/data/
+                                  ├── projects, site settings, inquiries: MongoDB
+                                  ├── photos: MongoDB GridFS
+                                  └── inquiry emails: SMTP
+```
+
+The frontend always calls `/backend-api/...`, which is passed to the backend as `/api/...`:
+
+- **Locally**, the Vite development server on port 5173 forwards it to the backend on port 5000.
+- **On the live site**, `production/server.js` serves both from one process on port 443.
+
+Both use the same address for the website and the API, so no cross-origin setup is needed.
+
+## Frontend
+
+| Path in `frontend/src/` | Contents |
+|---|---|
+| `App.jsx` | All routes |
+| `pages/` | One folder per page. `pages/Admin/` is the admin panel. |
+| `components/layout/` | Header, footer and page frame |
+| `components/ui/` | Shared pieces such as buttons, cards and form fields |
+| `content/` | Loads the site content, and sends the admin panel's changes |
+| `api/` | Inquiry form and admin sign-in requests |
+| `data/siteData.js` | Menu links, and which drawing each category uses |
+| `index.css` | Colors, fonts and text sizes from the design |
+
+`ContentProvider` loads `/content`, `/services` and `/company` once when the site opens. Pages read the result with `useContent()`. If any of the three fails or takes longer than 6 seconds, an error is shown instead of the site.
+
+Where there is no photo, `Blueprint` shows a line drawing. Where there is no logo, `Logo` shows the company name.
+
+### Pages
+
+| Address | Page |
+|---|---|
+| `/` | Home |
+| `/services` | Services. `?group=electrical` or `?group=civil` opens a group. |
+| `/projects`, `/projects/:id` | Project list and project details |
+| `/about` | About |
+| `/contact`, `/quote` | Contact and quote forms. Both send the same inquiry. |
+| `/profile` | Placeholder, shown until a profile PDF is added |
+| `/admin/login`, `/admin/home`, `/admin/projects` | Admin panel |
+| `/card/:name` | Business cards. Live site only, and not part of React. |
+
+## Backend
+
+Each request passes through four layers:
+
+| Folder in `backend/` | Responsibility |
+|---|---|
+| `routes/` | Match the address and apply middleware |
+| `controllers/` | Read the request and send the response |
+| `services/` | Business rules, validation and filtering |
+| `repositories/` | Read and write data |
+
+Supporting folders:
+
+| Folder | Contents |
+|---|---|
+| `models/` | MongoDB document definitions |
+| `data/` | Company and services content |
+| `middleware/` | Admin check, rate limit, spam trap and error handling |
+| `config/` | Settings and database connection |
+| `utils/` | Logging and email |
+| `scripts/` | Command line tools |
+
+To add an endpoint, keep the route thin, and put request handling in a controller, rules in a service and storage in a repository.
+
+The backend starts without waiting for MongoDB and keeps retrying until it connects.
+
+## Security
+
+- **Admin sessions:** signing in returns a signed token, valid for four hours and kept in the browser tab. Every admin request is checked on the server. Passwords are stored only as a scrypt hash.
+- **Rate limits, per IP address:** 5 form submissions and 10 sign-in attempts per 15 minutes.
+- **Spam trap:** the forms have a hidden `website` field. If it is filled in, the sender sees a success message but nothing is saved.
+- **Uploads:** only image types are accepted, up to 25 MB.
+
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| Projects, slider, statistics, story photos | Admin panel |
+| Company details and About text | `backend/data/company.js` |
+| Services, including the options in the forms | `backend/data/services.js` |
+| Menu links | `frontend/src/data/siteData.js` |
+| Colors, fonts and text sizes | `frontend/src/index.css` |
+| Icons and site description | `frontend/public/`, `frontend/index.html` |
+| Business cards | `production/cards/`, with their images in `production/card-assets/` |
+| Form rules | `backend/services/inquiryValidation.js` |
+| Inquiry email | `backend/utils/mailer.js` |
+
+## Not used
+
+These files are left over from earlier versions. The site does not use them, so changing them has no effect:
+
+- `frontend/data/` and `frontend/server/contentApi.js`
+- `frontend/src/pages/Admin/AdminPage.jsx` and `frontend/src/data/projectsStore.js`
+- `frontend/src/pages/Home/components/HowWeWork.jsx`
+- `frontend/public/icons.svg`

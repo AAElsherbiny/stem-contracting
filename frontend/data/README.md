@@ -1,15 +1,5 @@
-# Site content
+# Not used
 
-Put files here, then reload the page. The admin panel (`/admin`) reads and writes the same folders.
+The website no longer reads anything from this folder. Files placed here do not appear on the site.
 
-| Folder | What goes in it |
-|---|---|
-| `logo/` | The company logo (PNG, SVG, JPG or WEBP). The first file by name is used. |
-| `stem_profile/` | The company profile PDF, opened by "STEM Profile" in the top bar. |
-| `homepage/home_slider/` | `1.png`, `2.png`, … one home slide per picture. |
-| `homepage/our_story/` | `1.png` (large) and `2.png` (small). |
-| `homepage/stats.json` | The statistics bar (edit it in the admin panel). |
-
-The admin panel is not linked on the site: open `/admin` directly.
-
-Pictures removed in the admin panel are moved to `.trash/`, so they can be recovered.
+Projects, photos, the logo and statistics are now stored in MongoDB. See the [admin guide](../../docs/admin-guide.md) to edit them, and [Database](../../docs/database.md) for how they are stored.

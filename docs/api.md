@@ -1,6 +1,13 @@
 # API reference
 
-Base URL for local development: `http://localhost:5000`.
+| Where | Base URL |
+|---|---|
+| Local | `http://localhost:5000` |
+| Live | `https://www.stem-contracting.com` |
+
+The website itself calls `/backend-api/...`, which is the same as `/api/...`.
+
+Requests and responses are JSON, except image uploads and `/api/media/:id`.
 
 ## `GET /api/health`
 
@@ -8,7 +15,15 @@ Returns `200 { "status": "ok" }` when the server is running.
 
 ## `GET /api/content`
 
-Returns the site logo/profile URLs, homepage slider and story photo URLs, statistics, and projects. Managed projects and editable content are stored in MongoDB; images are stored in GridFS and served by `/api/media/:id`. The frontend merges its built-in snapshot for site settings until the initial content import or first edit creates the MongoDB content document.
+Returns the site logo/profile URLs, homepage slider and story photo URLs, statistics, and projects. Everything here comes from MongoDB, and image addresses are complete URLs.
+
+`storageAvailable` is `false` when the database is not connected; `projects` is then empty. `configured` is `false` until the site settings record exists.
+
+Each project has `id`, `slug`, `title`, `category`, `place`, `text`, `overview`, `client`, `duration`, `highlights`, `photos` and `editable`.
+
+## `GET /api/media/:id`
+
+Returns an image or file from the database, or `404` with code `MEDIA_NOT_FOUND`. Responses can be cached permanently, because a changed image gets a new ID.
 
 ## `GET /api/projects`
 
@@ -28,11 +43,11 @@ Returns `{ "categories": string[], "countries": string[], "types": string[] }` f
 
 ## `GET /api/projects/:slug`
 
-Returns a project object, or `404 { "message": "Project not found" }`.
+Returns one project with `id`, `slug`, `title`, `client`, `location`, `country`, `category`, `type`, `scope`, `duration`, `featured` and `images`, or `404 { "message": "Project not found" }`.
 
 ## `GET /api/services`
 
-Returns a JSON array of services. Optional `category` is a case-insensitive exact match.
+Returns a JSON array of services, each with `id`, `slug`, `name`, `category` and `description`. Optional `category` is a case-insensitive exact match.
 
 ## `GET /api/company`
 
@@ -66,9 +81,9 @@ Valid submissions are stored before email notification is attempted. Email deliv
 
 ## Admin content API
 
-`POST /api/admin/auth/login` accepts `{ "email": "...", "password": "..." }` and returns a signed bearer token valid for four hours. Login is rate limited. Configure `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `ADMIN_TOKEN_SECRET` in the backend environment. Generate a password hash with `npm run admin:hash` from `backend/`.
+`POST /api/admin/auth/login` accepts `{ "email": "...", "password": "..." }` and returns a signed bearer token valid for four hours. Login is limited to 10 attempts per 15 minutes per IP address. Wrong details return `401` with code `INVALID_CREDENTIALS`. Configure `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `ADMIN_TOKEN_SECRET` in the backend environment. Generate a password hash with `npm run admin:hash` from `backend/`.
 
-All `/api/admin/content` routes require `Authorization: Bearer <token>` and a connected MongoDB database:
+All `/api/admin/content` routes require `Authorization: Bearer <token>` and a connected MongoDB database. Without a valid token they return `401`.
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -79,7 +94,26 @@ All `/api/admin/content` routes require `Authorization: Bearer <token>` and a co
 | PUT / DELETE | `/api/admin/content/projects/:slug` | Update or delete a managed project |
 | POST / DELETE | `/api/admin/content/projects/:slug/photos` / `projects/:slug/photos/:id` | Add or remove a project image |
 
-Image uploads accept JPG, PNG, WEBP, GIF or AVIF files up to 25 MB. Existing local content can be imported once with `make import-content`; the command builds the frontend snapshot and stores its settings, projects, and images in MongoDB/GridFS. The importer refuses to overwrite existing content.
+To upload an image, send the file itself as the request body with its type in `Content-Type`. JPG, PNG, WEBP, GIF and AVIF files up to 25 MB are accepted.
+
+A project is sent as JSON. Only `title` is required:
+
+```json
+{
+  "title": "Project name",
+  "category": "Electrical",
+  "place": "Alexandria",
+  "client": "Client name",
+  "duration": "6 months",
+  "text": "Scope of work",
+  "overview": "Longer description",
+  "highlights": ["First highlight", "Second highlight"]
+}
+```
+
+Creating a project returns `201 { "id": "<slug>" }`, or `409` with code `PROJECT_ALREADY_EXISTS` if the name is taken. An update replaces every field above, so send them all.
+
+Statistics are sent as `{ "visible": true, "items": [{ "value": "50+", "label": "Projects" }] }`, with at most 12 items.
 
 ## Shared server errors
 
