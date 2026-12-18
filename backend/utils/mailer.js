@@ -28,8 +28,21 @@ function buildInquiryText({ name, email, phone, serviceType, message }) {
   ].join('\n');
 }
 
+// Tries again after a connection problem, so a short network drop does not lose the notification.
+const CONNECTION_ERRORS = ['ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EDNS'];
+const RETRY_DELAYS = [30000, 300000];
+
+async function sendWithRetry(message, send = (m) => transporter.sendMail(m), delays = RETRY_DELAYS) {
+  for (const delay of delays) {
+    try { return await send(message); }
+    catch (error) { if (!CONNECTION_ERRORS.includes(error.code)) throw error; }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return send(message);
+}
+
 function sendInquiryNotification(inquiry) {
-  return transporter.sendMail({
+  return sendWithRetry({
     from: process.env.MAIL_FROM,
     to: process.env.COMPANY_EMAIL,
     replyTo: inquiry.email,
@@ -38,4 +51,4 @@ function sendInquiryNotification(inquiry) {
   });
 }
 
-module.exports = { sendInquiryNotification, isConfigured };
+module.exports = { sendInquiryNotification, isConfigured, sendWithRetry };

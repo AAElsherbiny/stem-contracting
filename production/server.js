@@ -10,6 +10,7 @@ const backend = createRequire(dir('backend', 'index.js'));
 backend('dotenv').config({ path: dir('backend', '.env') });
 
 const express = backend('express');
+const compression = backend('compression');
 const { loadConfig } = backend('./config/env');
 const connectDB = backend('./config/db');
 const { createApp } = backend('./app');
@@ -27,6 +28,11 @@ const api = createApp({ allowedOrigins: config.allowedOrigins, trustProxy: false
 
 const app = express();
 app.disable('x-powered-by');
+app.use(compression());
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  next();
+});
 // The frontend calls /backend-api/*, which maps to the backend's /api/*.
 app.use((req, res, next) => {
   if (/^\/backend-api(?=\/|$)/.test(req.url)) req.url = req.url.replace('/backend-api', '/api');
@@ -38,6 +44,8 @@ app.get('/card/:slug', (req, res, next) => {
     if (err && !res.headersSent) res.status(404).send('Business card not found');
   });
 });
+// Built files get a new name whenever they change, so browsers can keep them.
+app.use('/assets', express.static(dir('site', 'assets'), { immutable: true, maxAge: '1y' }));
 app.use(express.static(dir('site')));
 app.use(api);
 app.use(express.static(dir('card-assets')));

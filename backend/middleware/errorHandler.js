@@ -1,3 +1,4 @@
+const AppError = require('../errors/AppError');
 const logger = require('../utils/logger');
 
 function errorHandler(error, req, res, next) {
@@ -8,11 +9,13 @@ function errorHandler(error, req, res, next) {
     logger.error('Request failed', { method: req.method, path: req.originalUrl, error: error.message });
   }
 
+  // Only our own messages are shown to visitors, never database or system details.
+  const hidden = status >= 500 && !(error instanceof AppError);
   const payload = {
     success: false,
-    message: status >= 500 && !error.code ? 'Something went wrong. Please try again later.' : error.message,
+    message: hidden ? 'Something went wrong. Please try again later.' : error.message,
   };
-  if (error.code) payload.code = error.code;
+  if (error.code && !hidden) payload.code = error.code;
   res.status(status).json(payload);
 }
 
