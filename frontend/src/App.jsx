@@ -5,7 +5,6 @@ import ServicesPage from "./pages/Services/ServicesPage";
 import ProjectsPage from "./pages/Projects/ProjectsPage";
 import ProjectDetailPage from "./pages/ProjectDetail/ProjectDetailPage";
 import ContactPage from "./pages/Contact/ContactPage";
-import QuotePage from "./pages/Quote/QuotePage";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminHome from "./pages/Admin/AdminHome";
 import AdminAbout from "./pages/Admin/AdminAbout";
@@ -47,7 +46,7 @@ export default function App() {
             <Route path="profile" element={<AdminProfile />} />
           </Route>
         </Route>
-        <Route path="/quote" element={<QuotePage />} />
+        <Route path="/quote" element={<Navigate to="/contact" replace />} /> {/* old address */}
         <Route path="*" element={<PlaceholderPage title="Page not found" notFound />} />
       </Route>
     </Routes>

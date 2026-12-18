@@ -30,15 +30,15 @@ export default function Hero() {
 
       <div className="wrap relative flex w-full flex-1 items-center py-16">
         <div className="max-w-[627px]">
-          <h1 className="font-display text-[clamp(2.5rem,6.2vw,4.75rem)] leading-[1.06] font-semibold tracking-[-0.01em] whitespace-pre-line">
+          <h1 className="font-display text-[clamp(2.5rem,6.2vw,4.75rem)] leading-[1.06] font-semibold tracking-[-0.01em] whitespace-pre-line capitalize">
             {title}
           </h1>
           {text && <p className="text-lead mt-6 max-w-[603px] whitespace-pre-line text-white/85">{text}</p>}
 
           <div className="mt-6 flex flex-wrap gap-4">
             {services.length > 0 && <Button to="/services">{copy.heroExplore || "Explore services"}</Button>}
-            <Button to="/quote" variant="outline" className="border-white text-white hover:bg-white/15">
-              {copy.requestQuote || "Request a quote"}
+            <Button to="/contact" variant="outline" className="border-white text-white hover:bg-white/15">
+              {copy.contactUs || "Contact us"}
             </Button>
           </div>
         </div>

@@ -10,7 +10,7 @@ export default function CtaBanner() {
         <p className="text-body mx-auto mt-4 max-w-[560px] text-muted">
           {copy.ctaText || "Share the scope and timeline and our team will reply with next steps."}
         </p>
-        <Button to="/quote" className="mt-4">{copy.requestQuote || "Request a quote"}</Button>
+        <Button to="/contact" className="mt-4">{copy.contactUs || "Contact us"}</Button>
       </div>
     </section>
   );

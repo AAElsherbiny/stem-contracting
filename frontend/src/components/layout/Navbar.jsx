@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { navLinks } from "../../data/siteData";
-import Button from "../ui/Button";
 import Logo from "../ui/Logo";
 import ProfileLink from "../ui/ProfileLink";
 import { useContent } from "../../content/ContentContext";
@@ -23,7 +22,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <header onKeyDown={(event) => { if (event.key === "Escape") setOpenedOn(null); }} className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="flex h-[76px] items-center justify-between gap-6 px-6 md:px-12">
           <Logo />
 
@@ -36,8 +35,6 @@ export default function Navbar() {
               ))}
               <ProfileLink className={linkClass({ isActive: false })} />
             </nav>
-
-            <Button to="/quote" size="sm" className="max-sm:hidden">Request a quote</Button>
 
             <button
               type="button"
@@ -69,7 +66,6 @@ export default function Navbar() {
               </NavLink>
             ))}
             <ProfileLink onClick={() => setOpenedOn(null)} className="flex min-h-12 items-center border-b border-line text-base font-bold text-ink" />
-            <Button to="/quote" className="mt-4 w-full">Request a quote</Button>
           </nav>
         )}
       </header>

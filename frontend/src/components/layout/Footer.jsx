@@ -9,7 +9,7 @@ const headingClass = "mb-4 text-base leading-[22px] font-bold tracking-[-0.01em]
 export default function Footer() {
   const { site: apiSite } = useContent();
   const site = apiSite || {};
-  const phones = [site.phone, site.mobile].filter(Boolean).join(" · "); // the Contact page lists them all
+  const phones = [site.phone, site.mobile].filter(Boolean); // the Contact page lists them all
   return (
     <>
     <footer className="border-t border-line bg-cream-50">
@@ -19,8 +19,12 @@ export default function Footer() {
             <Logo />
             <address className="mt-[15px] text-[15px] leading-[26px] text-muted not-italic">
               <p>{site.address}</p>
-              <p>{phones}</p>
-              <a href={`mailto:${site.email}`} className="hover:text-ink hover:underline">{site.email}</a>
+              <p>
+                {phones.map((phone, i) => (
+                  <span key={phone}>{i > 0 && " · "}<a href={`tel:${phone.replace(/\s/g, "")}`} className="inline-block hover:text-ink hover:underline">{phone}</a></span>
+                ))}
+              </p>
+              <a href={`mailto:${site.email}`} className="inline-block hover:text-ink hover:underline">{site.email}</a>
             </address>
           </div>
 
@@ -38,7 +42,6 @@ export default function Footer() {
             <ul>
               <li><Link to="/services?group=civil" className={linkClass}>Civil &amp; architectural</Link></li>
               <li><Link to="/services?group=electrical" className={linkClass}>Electrical</Link></li>
-              <li><Link to="/quote" className={linkClass}>Request a quote</Link></li>
             </ul>
           </nav>
         </div>
