@@ -4,14 +4,14 @@ import PageHeader from "../../components/ui/PageHeader";
 import ProjectCard from "../../components/ui/ProjectCard";
 
 export default function ProjectsPage() {
-  const { projects: all } = useContent();
+  const { projects: all, copy = {} } = useContent();
   const [filter, setFilter] = useState("All");
   const categories = ["All", ...new Set(all.map((project) => project.category).filter(Boolean))];
   const shown = filter === "All" ? all : all.filter((p) => p.category === filter);
 
   return (
     <>
-      <PageHeader title="Our projects">Select any project to see its full details.</PageHeader>
+      <PageHeader title={copy.projectsTitle || "Our projects"}>{copy.projectsIntro || "Select any project to see its full details."}</PageHeader>
 
       <section className="wrap py-12 lg:py-[104px]">
         <div role="group" aria-label="Filter projects by type" className="flex flex-wrap gap-2">

@@ -1,12 +1,13 @@
-import { steps } from "../../../data/siteData";
+import { useContent } from "../../../content/ContentContext";
 import SectionHead from "../../../components/ui/SectionHead";
 
 export default function HowWeWork() {
+  const { steps = [], copy = {} } = useContent();
   return (
     <section className="bg-cream-50">
       <div className="wrap section-y">
-        <SectionHead title="How we work">
-          <p className="text-body text-muted">The same four stages on every project.</p>
+        <SectionHead title={copy.howWeWorkTitle || "How we work"}>
+          <p className="text-body text-muted">{copy.howWeWorkIntro || "The same four stages on every project."}</p>
         </SectionHead>
 
         <ol className="mt-12 grid grid-cols-4 gap-6 max-md:grid-cols-2 max-sm:grid-cols-1">

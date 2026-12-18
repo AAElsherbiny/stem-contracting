@@ -6,7 +6,11 @@ import { clearAdminToken } from "../../api/adminSession";
 
 const tabs = [
   { to: "/admin/home", label: "Home page" },
+  { to: "/admin/services", label: "Services" },
   { to: "/admin/projects", label: "Projects" },
+  { to: "/admin/about", label: "About" },
+  { to: "/admin/contact", label: "Contact" },
+  { to: "/admin/profile", label: "STEM Profile" },
 ];
 
 export default function AdminLayout() {

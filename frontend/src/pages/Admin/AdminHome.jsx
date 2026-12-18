@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useContent } from "../../content/ContentContext";
-import { addSliderPhotos, removeSliderPhoto, removeStoryPhoto, saveStats, setStoryPhoto } from "../../content/api";
+import { addSliderPhotos, removeSliderPhoto, saveStats, saveSite, setLogo, removeLogo } from "../../content/api";
 import Button from "../../components/ui/Button";
 import { inputClass } from "../../components/ui/Field";
-import PhotoGrid, { FilePicker, checkFiles, removeButton } from "./PhotoGrid";
+import PhotoGrid, { checkFiles } from "./PhotoGrid";
 import Status from "./Status";
 import useSave from "./useSave";
 
@@ -33,45 +33,39 @@ function Slider() {
   );
 }
 
-function Story() {
-  const { story } = useContent();
-  const { save, busy, status, setStatus } = useSave();
+function HeroText() {
+  const { company, copy, steps } = useContent();
+  const [heroTitle, setHeroTitle] = useState(copy.heroTitle || company.name || "");
+  const [heroText, setHeroText] = useState(copy.heroText ?? company.story ?? "");
+  const { save, busy, status } = useSave();
 
-  function replace(slot, files) {
-    const { good, problem } = checkFiles(files);
-    if (!good.length) return setStatus({ error: true, text: problem });
-    save(() => setStoryPhoto(slot, good[0]), "Photo saved.");
+  function submit(event) {
+    event.preventDefault();
+    const nextCopy = { ...copy, heroTitle: heroTitle.trim(), heroText: heroText.trim() };
+    save(() => saveSite({ company, copy: nextCopy, steps }), "Hero text saved.");
   }
 
-  return (
-    <section className={card}>
-      <h2 className="title-md">“Our story” photos</h2>
-      <p className={note}>The two pictures beside the story text. An empty place shows a line drawing.</p>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {["Large photo", "Small photo"].map((label, i) => (
-          <div key={label}>
-            <p className="mb-2 text-[15px] font-bold">{label}</p>
-            <div className="relative aspect-[3/2] overflow-hidden rounded border border-line bg-cream-50">
-              {story[i] ? (
-                <>
-                  <img src={story[i]} alt={label} className="h-full w-full object-cover" />
-                  <button type="button" disabled={busy} onClick={() => save(() => removeStoryPhoto(i + 1), "Photo removed.")} aria-label={`Remove ${label.toLowerCase()}`} className={removeButton}>
-                    Remove
-                  </button>
-                </>
-              ) : (
-                <p className="flex h-full items-center justify-center text-[13px] text-muted">No photo</p>
-              )}
-            </div>
-            <FilePicker onFiles={(files) => replace(i + 1, files)} disabled={busy} className="mt-3 inline-flex h-11 items-center rounded border border-ink px-6 text-[15px] font-bold hover:bg-cream-100">
-              {story[i] ? "Replace" : "Upload"}<span className="sr-only"> {label.toLowerCase()}</span>
-            </FilePicker>
-          </div>
-        ))}
-      </div>
-      <Status busy={busy} status={status} />
-    </section>
-  );
+  return <form className={card} onSubmit={submit}>
+    <h2 className="title-md">Home hero text</h2>
+    <p className={note}>Edit the heading and supporting text shown over the home slider.</p>
+    <div className="space-y-5">
+      <label className="block text-[15px] font-bold">Hero heading<input className={`${inputClass} mt-1.5 h-11`} value={heroTitle} onChange={(event) => setHeroTitle(event.target.value)} maxLength={160} placeholder={company.tagline || company.name} /></label>
+      <label className="block text-[15px] font-bold">Hero text<textarea className={`${inputClass} mt-1.5 min-h-[120px] py-3`} value={heroText} onChange={(event) => setHeroText(event.target.value)} /></label>
+    </div>
+    <div className="mt-6 flex items-center gap-4"><Button type="submit" disabled={busy}>Save hero text</Button><Status busy={busy} status={status} /></div>
+  </form>;
+}
+
+function BrandAssets() {
+  const { logo } = useContent();
+  const { save, busy, status } = useSave();
+  const choose = (action, file) => { if (file) save(() => action(file), "File saved."); };
+  return <section className={card}>
+    <h2 className="title-md">Brand assets</h2>
+    <p className={note}>Update the site logo shown across the site.</p>
+    <div><p className="mb-2 text-[15px] font-bold">Site logo</p>{logo ? <img src={logo} alt="Current site logo" className="mb-3 h-16 max-w-full object-contain" /> : <p className="mb-3 text-sm text-muted">No logo uploaded.</p>}<input aria-label="Upload site logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={(event) => choose(setLogo, event.target.files?.[0])} /><Button variant="outline" size="sm" disabled={busy || !logo} onClick={() => save(() => removeLogo(logo), "Logo removed.")}>Remove logo</Button></div>
+    <Status busy={busy} status={status} />
+  </section>;
 }
 
 function Stats() {
@@ -121,9 +115,10 @@ function Stats() {
 export default function AdminHome() {
   return (
     <div className="space-y-8">
+      <BrandAssets />
       <Slider />
+      <HeroText />
       <Stats />
-      <Story />
     </div>
   );
 }

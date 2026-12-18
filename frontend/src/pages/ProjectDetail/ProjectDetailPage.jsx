@@ -13,7 +13,7 @@ export default function ProjectDetailPage() {
 }
 
 function Detail({ id }) {
-  const { projects: all } = useContent();
+  const { projects: all, copy = {} } = useContent();
   const p = all.find((x) => x.id === id);
   const [i, setI] = useState(0);
 
@@ -28,7 +28,7 @@ function Detail({ id }) {
   return (
     <>
       <section className="wrap pt-12 lg:pt-[111px]">
-        <Link to="/projects" className="text-body font-bold text-gold-700 hover:text-ink">← All projects</Link>
+        <Link to="/projects" className="text-body font-bold text-gold-700 hover:text-ink">← {copy.allProjects || "All projects"}</Link>
         <h1 className="title-page mt-4">{p.title}</h1>
         <p className="text-body mt-2 text-muted">{p.category}{p.place && ` · ${p.place}`}</p>
 
@@ -48,9 +48,9 @@ function Detail({ id }) {
 
       <section className="wrap grid gap-10 py-12 lg:grid-cols-2 lg:gap-[72px] lg:py-[104px]">
         <div>
-          <h2 className="title-lg">Overview</h2>
+          <h2 className="title-lg">{copy.projectOverview || "Overview"}</h2>
           <p className="text-body mt-4 text-muted">{p.overview || p.text}</p>
-          {p.overview && p.text && <p className="text-body mt-4 font-bold">Scope of work: {p.text}</p>}
+          {p.overview && p.text && <p className="text-body mt-4 font-bold">{copy.scopeOfWork || "Scope of work"}: {p.text}</p>}
           {p.highlights?.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {p.highlights.map((h) => (
@@ -58,11 +58,11 @@ function Detail({ id }) {
               ))}
             </ul>
           )}
-          <Button to="/contact" className="mt-8">Discuss a similar project</Button>
+          <Button to="/contact" className="mt-8">{copy.discussProject || "Discuss a similar project"}</Button>
         </div>
 
         <aside className="self-start rounded-2xl bg-white p-8 shadow-card">
-          <h2 className="title-sm">At a glance</h2>
+          <h2 className="title-sm">{copy.atAGlance || "At a glance"}</h2>
           <dl className="mt-4 space-y-4">
             {rows.map(([k, v]) => (
               <div key={k} className="text-body grid grid-cols-[101px_1fr]">
@@ -79,7 +79,7 @@ function Detail({ id }) {
           <div className="wrap section-y">
             <h2 className="title-xl">More projects</h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {more.map((x) => <ProjectCard key={x.id} project={x} />)}
+            {more.map((x) => <ProjectCard key={x.id} project={x} />)}
             </div>
           </div>
         </section>

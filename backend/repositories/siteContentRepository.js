@@ -50,7 +50,19 @@ async function deleteProject(slug) {
 }
 
 function defaultContent() {
-  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] } };
+  return { logo: null, profile: null, slider: [], story: [null, null], stats: { visible: true, items: [] }, serviceCategoryPhotos: {}, company: null, copy: null, steps: null };
 }
 
-module.exports = { assertConnected, get, save, listAdminProjects, findProject, createProject, updateProject, deleteProject, defaultContent };
+async function getServices() {
+  if (mongoose.connection.readyState !== 1) return null;
+  const content = await SiteContent.findOne({ key: 'site' }).select('services').lean();
+  return content?.services ?? null;
+}
+
+async function saveServices(services) {
+  assertConnected();
+  await SiteContent.findOneAndUpdate({ key: 'site' }, { $set: { services }, $setOnInsert: { key: 'site' } }, { upsert: true, runValidators: true });
+  return services;
+}
+
+module.exports = { assertConnected, get, save, listAdminProjects, findProject, createProject, updateProject, deleteProject, getServices, saveServices, defaultContent };

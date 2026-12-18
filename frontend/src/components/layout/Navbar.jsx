@@ -4,6 +4,7 @@ import { navLinks } from "../../data/siteData";
 import Button from "../ui/Button";
 import Logo from "../ui/Logo";
 import ProfileLink from "../ui/ProfileLink";
+import { useContent } from "../../content/ContentContext";
 
 // Active page is underlined + aria-current.
 function linkClass({ isActive }) {
@@ -15,6 +16,8 @@ function linkClass({ isActive }) {
 export default function Navbar() {
   // The small-screen menu is open only on the page it was opened on, so any navigation closes it.
   const { key } = useLocation();
+  const { copy = {} } = useContent();
+  const links = navLinks.map((link) => ({ ...link, label: copy[`nav.${link.label.toLowerCase()}`] || link.label }));
   const [openedOn, setOpenedOn] = useState(null);
   const open = openedOn === key;
 
@@ -26,7 +29,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-6">
             <nav aria-label="Main" className="flex items-center max-xl:hidden">
-              {navLinks.map((l) => (
+              {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.to === "/"} className={linkClass}>
                   {l.label}
                 </NavLink>
@@ -53,7 +56,7 @@ export default function Navbar() {
 
         {open && (
           <nav id="mobile-menu" aria-label="Mobile" className="wrap border-t border-line bg-white pb-5 xl:hidden">
-            {navLinks.map((l) => (
+            {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}

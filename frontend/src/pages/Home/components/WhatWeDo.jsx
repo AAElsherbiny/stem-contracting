@@ -3,7 +3,7 @@ import { useContent } from "../../../content/ContentContext";
 import SectionHead from "../../../components/ui/SectionHead";
 
 export default function WhatWeDo() {
-  const { services: apiServices } = useContent();
+  const { services: apiServices, copy = {} } = useContent();
   const groups = [...(apiServices || []).reduce((result, service) => {
       const group = result.get(service.category) || { title: service.category, items: [] };
       group.items.push(service.name);
@@ -14,8 +14,8 @@ export default function WhatWeDo() {
   return (
     <section className="bg-cream-50">
       <div className="wrap section-y">
-        <SectionHead title="What we do">
-          <p className="text-body text-muted">Two disciplines, one accountable team.</p>
+        <SectionHead title={copy.whatWeDoTitle || "What we do"}>
+          <p className="text-body text-muted">{copy.whatWeDoIntro || "Two disciplines, one accountable team."}</p>
         </SectionHead>
 
         <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-[72px]">
@@ -33,7 +33,7 @@ export default function WhatWeDo() {
         </div>
 
         <Link to="/services" className="text-body mt-8 inline-block font-bold text-gold-700 underline hover:text-ink">
-          See every service in detail
+          {copy.allServices || "See every service in detail"}
         </Link>
       </div>
     </section>

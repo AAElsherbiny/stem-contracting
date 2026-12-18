@@ -8,7 +8,12 @@ import ContactPage from "./pages/Contact/ContactPage";
 import QuotePage from "./pages/Quote/QuotePage";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminHome from "./pages/Admin/AdminHome";
+import AdminAbout from "./pages/Admin/AdminAbout";
+import AdminContact from "./pages/Admin/AdminContact";
 import AdminProjects from "./pages/Admin/AdminProjects";
+import AdminServices from "./pages/Admin/AdminServices";
+import AdminServiceForm from "./pages/Admin/AdminServiceForm";
+import AdminProfile from "./pages/Admin/AdminProfile";
 import AdminProjectForm from "./pages/Admin/AdminProjectForm";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminGuard from "./pages/Admin/AdminGuard";
@@ -32,8 +37,14 @@ export default function App() {
             <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<AdminHome />} />
             <Route path="projects" element={<AdminProjects />} />
+            <Route path="about" element={<AdminAbout />} />
+            <Route path="contact" element={<AdminContact />} />
             <Route path="projects/new" element={<AdminProjectForm key="new" />} />
             <Route path="projects/:id" element={<AdminProjectForm />} />
+            <Route path="services" element={<AdminServices />} />
+            <Route path="services/new" element={<AdminServiceForm key="new" />} />
+            <Route path="services/:id" element={<AdminServiceForm />} />
+            <Route path="profile" element={<AdminProfile />} />
           </Route>
         </Route>
         <Route path="/quote" element={<QuotePage />} />

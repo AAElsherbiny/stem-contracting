@@ -6,11 +6,11 @@ import CarouselControls from "../../../components/ui/CarouselControls";
 
 export default function Hero() {
   const [index, setI] = useState(0);
-  const { slider: photos, company, services } = useContent();
+  const { slider: photos, company, services, copy = {} } = useContent();
   const n = Math.max(1, photos.length);
   const i = index % n;
-  const title = company.tagline || company.brandName || company.name || "";
-  const text = company.story || "";
+  const title = copy.heroTitle || company.tagline || company.brandName || company.name || "";
+  const text = copy.heroText ?? company.story ?? "";
 
   return (
     <section
@@ -36,9 +36,9 @@ export default function Hero() {
           {text && <p className="text-lead mt-6 max-w-[603px] whitespace-pre-line text-white/85">{text}</p>}
 
           <div className="mt-6 flex flex-wrap gap-4">
-            {services.length > 0 && <Button to="/services">Explore services</Button>}
+            {services.length > 0 && <Button to="/services">{copy.heroExplore || "Explore services"}</Button>}
             <Button to="/quote" variant="outline" className="border-white text-white hover:bg-white/15">
-              Request a quote
+              {copy.requestQuote || "Request a quote"}
             </Button>
           </div>
         </div>

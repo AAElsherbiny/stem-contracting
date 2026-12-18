@@ -8,7 +8,15 @@ import CarouselControls from "../../../components/ui/CarouselControls";
 const GAP = 24;
 
 export default function FeaturedProjects() {
-  const { projects: list } = useContent();
+  const { projects, copy = {} } = useContent();
+  const order = copy.projectOrder || [];
+  const list = order.length
+    ? [...projects].sort((a, b) => {
+      const ai = order.indexOf(a.id);
+      const bi = order.indexOf(b.id);
+      return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi);
+    })
+    : projects;
   const track = useRef(null);
   const [index, setIndex] = useState(0);
 
@@ -43,8 +51,8 @@ export default function FeaturedProjects() {
 
   return (
     <section className="wrap section-y" aria-roledescription="carousel" aria-label="Featured projects">
-      <SectionHead title="Featured projects">
-        <Link to="/projects" className="text-body font-bold text-gold-700 underline hover:text-ink">All projects</Link>
+      <SectionHead title={copy.featuredProjectsTitle || "Featured projects"}>
+        <Link to="/projects" className="text-body font-bold text-gold-700 underline hover:text-ink">{copy.allProjects || "All projects"}</Link>
       </SectionHead>
 
       <div

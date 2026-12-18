@@ -12,7 +12,7 @@ export default function ServicesPage() {
 }
 
 function Services() {
-  const { services: apiServices } = useContent();
+  const { services: apiServices, serviceCategoryPhotos = {}, copy = {} } = useContent();
   const groups = useMemo(() => {
     const grouped = new Map();
     for (const service of apiServices) {
@@ -33,10 +33,11 @@ function Services() {
   // Keep selection valid if the API catalog changes after the page mounts.
   const selected = groups.find((group) => group.id === sel.group?.id) ?? groups[0];
   const selectedItem = selected?.items.includes(sel.item) ? sel.item : selected?.items[0];
+  const categoryPhotos = serviceCategoryPhotos[selected?.title] || [];
 
   return (
     <>
-      <PageHeader title="Our services">Select a service to see what it covers.</PageHeader>
+      <PageHeader title={copy.servicesTitle || "Our services"}>{copy.servicesIntro || "Select a service to see what it covers."}</PageHeader>
 
       <section className="wrap grid gap-10 py-12 lg:grid-cols-[480fr_672fr] lg:gap-12 lg:py-[104px]">
         <div className="space-y-6">
@@ -70,12 +71,14 @@ function Services() {
         </div>
 
         {selected && <article aria-live="polite" className="self-start overflow-hidden rounded-2xl bg-white shadow-card">
-          <Blueprint variant={sel.group.variant} label={sel.group.title} className="aspect-[672/378] w-full" />
+          {categoryPhotos.length ? <div className={`grid aspect-[672/378] w-full ${categoryPhotos.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+            {categoryPhotos.map((photo, index) => <img key={photo} src={photo} alt={`${selected.title} service ${index + 1}`} className="h-full min-h-0 w-full object-cover" />)}
+          </div> : <Blueprint variant={selected.variant} label={selected.title} className="aspect-[672/378] w-full" />}
           <div className="p-8">
             <p className="text-[13px] leading-[23px] font-bold text-gold-700">{selected?.title}</p>
             <h2 className="title-lg mt-1">{selectedItem}</h2>
             {apiServices?.find((service) => service.name === selectedItem)?.description && <p className="text-body mt-4 text-muted">{apiServices.find((service) => service.name === selectedItem).description}</p>}
-            <Button to="/quote" className="mt-6">Request a quote</Button>
+            <Button to="/quote" className="mt-6">{copy.requestQuote || "Request a quote"}</Button>
           </div>
         </article>}
       </section>

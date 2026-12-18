@@ -6,23 +6,23 @@ const label = "text-[13px] leading-[23px] text-muted";
 const value = "text-body";
 
 export default function ContactPage() {
-  const { site: apiSite } = useContent();
+  const { site: apiSite, copy = {} } = useContent();
   const site = apiSite || {};
   return (
     <>
-      <PageHeader title="Let’s talk about your project">Our team will get back to you.</PageHeader>
+      <PageHeader title={copy.contactTitle || "Let’s talk about your project"}>{copy.contactIntro || "Our team will get back to you."}</PageHeader>
 
       <section className="wrap grid gap-12 py-12 lg:grid-cols-2 lg:gap-[72px] lg:py-[103px]">
         <div>
-          <h2 className="title-lg">Contact information</h2>
+          <h2 className="title-lg">{copy.contactInformation || "Contact information"}</h2>
           <dl className="mt-5 space-y-[22px]">
-            <div><dt className={label}>Address</dt><dd className={value}>{site.address}</dd></div>
-            <div>
-              <dt className={label}>Email</dt>
-              <dd className={`${value} font-bold text-gold-700`}><a href={`mailto:${site.email}`} className="hover:text-ink">{site.email}</a></dd>
-            </div>
-            <div><dt className={label}>Phone</dt><dd className={value}>{site.phone} · {site.mobile}</dd></div>
-            <div><dt className={label}>WhatsApp</dt><dd className={value}>{site.whatsapp}</dd></div>
+            {site.addresses?.length > 0 && <div><dt className={label}>{copy.address || "Address"}</dt><dd className={value}>{site.addresses.map((address) => <p key={address}>{address}</p>)}</dd></div>}
+            {site.emails?.length > 0 && <div>
+              <dt className={label}>{copy.email || "Email"}</dt>
+              <dd className={`${value} font-bold text-gold-700`}>{site.emails.map((email) => <p key={email}><a href={`mailto:${email}`} className="hover:text-ink">{email}</a></p>)}</dd>
+            </div>}
+            {site.phones?.length > 0 && <div><dt className={label}>{copy.phone || "Phone"}</dt><dd className={value}>{site.phones.map((phone) => <p key={`${phone.label}-${phone.number}`}>{phone.label ? `${phone.label}: ` : ""}<a href={`tel:${phone.number.replace(/\s/g, "")}`} className="hover:text-gold-700">{phone.number}</a></p>)}</dd></div>}
+            {site.whatsapp && <div><dt className={label}>{copy.whatsapp || "WhatsApp"}</dt><dd className={value}><a href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`} className="hover:text-gold-700">{site.whatsapp}</a></dd></div>}
           </dl>
         </div>
 
