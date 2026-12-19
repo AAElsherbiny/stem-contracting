@@ -19,7 +19,7 @@ Returns the site logo/profile URLs, homepage slider and story photo URLs, statis
 
 `storageAvailable` is `false` when the database is not connected; `projects` is then empty. `configured` is `false` until the site settings record exists.
 
-Each project has `id`, `slug`, `title`, `category`, `place`, `text`, `overview`, `client`, `duration`, `highlights`, `photos` and `editable`.
+Each project has `id`, `slug`, `title`, `category`, `place`, `text`, `overview`, `client`, `duration`, `highlights`, `photos`, `hidden` and `editable`. Hidden projects are left out.
 
 ## `GET /api/media/:id`
 
@@ -63,6 +63,7 @@ All `/api/admin/content` routes, and the `/api/services` routes below, require `
 
 | Method | Route | Purpose |
 |---|---|---|
+| GET | `/api/admin/content` | The same as `GET /api/content`, plus the hidden projects |
 | PUT | `/api/admin/content/stats` | Save homepage statistics |
 | PUT | `/api/admin/content/site` | Save `company` and `copy` |
 | POST / DELETE | `/api/admin/content/logo` / `logo/:id` | Replace or remove the logo |
@@ -75,6 +76,7 @@ All `/api/admin/content` routes, and the `/api/services` routes below, require `
 | PUT / DELETE | `/api/admin/content/story/:slot` / `story/:slot/:id` | Replace or remove a story image (slot 1 or 2) |
 | POST | `/api/admin/content/projects` | Create a managed project |
 | PUT / DELETE | `/api/admin/content/projects/:slug` | Update or delete a managed project |
+| PUT | `/api/admin/content/projects/:slug/visibility` | Hide or show a project, sent as `{ "hidden": true }` |
 | POST / DELETE | `/api/admin/content/projects/:slug/photos` / `projects/:slug/photos/:id` | Add or remove a project image |
 
 To upload an image, send the file itself as the request body with its type in `Content-Type`. JPG, PNG, WEBP, GIF and AVIF files up to 25 MB are accepted. The profile must be a PDF, also up to 25 MB.
@@ -98,7 +100,7 @@ A project is sent as JSON. Only `title` is required:
 }
 ```
 
-Creating a project returns `201 { "id": "<slug>" }`, or `409` with code `PROJECT_ALREADY_EXISTS` if the name is taken. An update replaces every field above, so send them all.
+Creating a project returns `201 { "id": "<slug>" }`, or `409` with code `PROJECT_ALREADY_EXISTS` if the name is taken. An update replaces every field above, so send them all. It does not change whether the project is hidden.
 
 Statistics are sent as `{ "visible": true, "items": [{ "value": "50+", "label": "Projects" }] }`, with at most 12 items.
 

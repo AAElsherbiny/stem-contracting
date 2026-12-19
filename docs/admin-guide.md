@@ -32,6 +32,8 @@ Open the **Projects** tab.
 
 **Edit a project:** select **Edit**, make your changes and select **Save changes**. Nothing is saved until then, including photo changes.
 
+**Hide a project:** select **Hide**. It leaves the website straight away, but stays in this list with its photos and its place in the order. Select **Show** to bring it back. While it is hidden, links to its page show “not found”.
+
 **Delete a project:** select **Delete** and confirm. Its photos are deleted too.
 
 | Field | Where it appears |

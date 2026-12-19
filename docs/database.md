@@ -20,6 +20,7 @@ The site uses one MongoDB database, hosted on MongoDB Atlas. The connection stri
 | `text` | Scope of work |
 | `overview`, `highlights` | Optional extra text for the project page |
 | `photos` | IDs of files in `siteMedia`, with the cover first |
+| `hidden` | `true` while the project is hidden from the website |
 | `createdAt` | Sets the order on the site, newest first, until an order is saved in the admin panel |
 
 ### `sitecontents`

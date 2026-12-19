@@ -1,6 +1,7 @@
 const contentService = require('../services/contentService');
 
 async function get(req, res) { res.json(await contentService.getPublicContent(req)); }
+async function getAdmin(req, res) { res.json(await contentService.getAdminContent(req)); }
 async function stats(req, res) { await contentService.saveStats(req.body); res.json({ ok: true }); }
 async function site(req, res) { await contentService.saveSite(req.body); res.json({ ok: true }); }
 async function logoUpload(req, res) { await contentService.uploadAsset(req, { type: 'logo' }); res.json({ ok: true }); }
@@ -26,6 +27,7 @@ async function serviceCategoryPhotoRemove(req, res) {
 }
 async function projectCreate(req, res) { res.status(201).json(await contentService.createProject(req.body)); }
 async function projectUpdate(req, res) { res.json(await contentService.updateProject(req.params.slug, req.body)); }
+async function projectVisibility(req, res) { await contentService.setProjectHidden(req.params.slug, req.body.hidden); res.json({ ok: true }); }
 async function projectDelete(req, res) { await contentService.deleteProject(req.params.slug); res.json({ ok: true }); }
 async function projectPhotoAdd(req, res) { await contentService.uploadAsset(req, { type: 'project', slug: req.params.slug }); res.json({ ok: true }); }
 async function projectPhotoRemove(req, res) {
@@ -34,4 +36,4 @@ async function projectPhotoRemove(req, res) {
 }
 async function media(req, res) { await contentService.serveMedia(req.params.id, res); }
 
-module.exports = { get, stats, site, logoUpload, logoRemove, profileUpload, profileRemove, sliderUpload, sliderRemove, storyUpload, storyRemove, serviceCategoryPhotoAdd, serviceCategoryPhotoRemove, projectCreate, projectUpdate, projectDelete, projectPhotoAdd, projectPhotoRemove, media };
+module.exports = { get, getAdmin, stats, site, logoUpload, logoRemove, profileUpload, profileRemove, sliderUpload, sliderRemove, storyUpload, storyRemove, serviceCategoryPhotoAdd, serviceCategoryPhotoRemove, projectCreate, projectUpdate, projectVisibility, projectDelete, projectPhotoAdd, projectPhotoRemove, media };

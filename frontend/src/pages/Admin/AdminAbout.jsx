@@ -138,7 +138,7 @@ export default withDiscard(function AdminAbout({ discard }) {
           </div>
         </Section>
 
-        <Section title="Our projects" note="The first four projects are shown here. Change them in the Projects tab.">
+        <Section title="Our projects" note="The first four projects that are not hidden are shown here. Change them in the Projects tab.">
           <div className={narrow}>{heading("projectsTitle")}</div>
         </Section>
 

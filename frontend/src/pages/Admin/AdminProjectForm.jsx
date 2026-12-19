@@ -15,8 +15,8 @@ const NEW_CATEGORY = "__new__";
 
 export default function AdminProjectForm() {
   const { id } = useParams();
-  const { projects } = useContent();
-  const project = projects.find((p) => p.id === id && p.editable);
+  const { allProjects } = useContent();
+  const project = allProjects.find((p) => p.id === id && p.editable);
 
   if (id && !project) {
     return <p className="wrap text-body py-12">Project not found. <Link to="/admin/projects" className="font-bold underline">Back to all projects</Link></p>;
@@ -35,8 +35,8 @@ function Form({ project }) {
   const dirty = edited || added.length > 0 || removed.length > 0;
   const leave = useUnsaved(dirty);
 
-  const { projects } = useContent();
-  const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))].sort();
+  const { allProjects } = useContent();
+  const categories = [...new Set(allProjects.map((p) => p.category).filter(Boolean))].sort();
   const [category, setCategory] = useState(project?.category ?? categories[0] ?? NEW_CATEGORY);
   const addingCategory = category === NEW_CATEGORY;
 
@@ -105,7 +105,7 @@ function Form({ project }) {
   // Same order as the project's public page.
   return (
     <>
-      <PageHeader title={project?.title || "New project"}>{project ? <>Nothing changes, including photos, until you select Save changes. <ViewPage to={`/projects/${encodeURIComponent(project.id)}`} /></> : "It appears on the website as soon as you publish it."}</PageHeader>
+      <PageHeader title={project?.title || "New project"}>{project ? <>Nothing changes, including photos, until you select Save changes. {project.hidden ? <strong className="text-ink">This project is hidden from the website.</strong> : <ViewPage to={`/projects/${encodeURIComponent(project.id)}`} />}</> : "It appears on the website as soon as you publish it."}</PageHeader>
       <form onSubmit={onSubmit} onChange={(e) => { if (e.target.type !== "file") setEdited(true); }}>
         <Section title="Title">
           <div className={narrow}>

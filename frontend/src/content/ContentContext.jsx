@@ -9,10 +9,10 @@ export function ContentProvider({ children }) {
   const [content, setContent] = useState(null);
   const [failed, setFailed] = useState(false);
 
-  const refresh = useCallback(async () => setContent(await loadContent()), []);
+  const refresh = useCallback(async (options) => setContent(await loadContent(options)), []);
   const start = useCallback(() => {
     setFailed(false);
-    refresh().catch(() => setFailed(true));
+    refresh({ first: true }).catch(() => setFailed(true));
   }, [refresh]);
   useEffect(start, [start]);
 

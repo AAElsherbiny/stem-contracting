@@ -11,6 +11,7 @@ const adminProjectSchema = new mongoose.Schema({
   duration: { type: String, default: '' },
   highlights: { type: [String], default: [] },
   photos: { type: [String], default: [] },
+  hidden: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 

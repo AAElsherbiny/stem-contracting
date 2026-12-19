@@ -7,6 +7,12 @@ const MAX_STATS = 12;
 const allowedMime = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'application/pdf']);
 
 async function getPublicContent(req) {
+  const content = await getAdminContent(req);
+  return { ...content, projects: content.projects.filter((project) => !project.hidden) };
+}
+
+// Also includes the hidden projects, so it is only for signed-in admins.
+async function getAdminContent(req) {
   const content = await repository.get();
   const projects = (await repository.listAdminProjects()).map((project) => toPublicProject(project, content, req));
   return {
@@ -33,6 +39,7 @@ function toPublicProject({ _id, __v, ...project }, content, req) {
   return {
     ...project,
     id: project.slug,
+    hidden: Boolean(project.hidden),
     editable: content.storageAvailable,
     photos: (project.photos || []).map((id) => assetUrl(req, id)),
   };
@@ -152,6 +159,12 @@ async function updateProject(slug, input) {
   return saved;
 }
 
+async function setProjectHidden(slug, hidden) {
+  if (typeof hidden !== 'boolean') throw new AppError('`hidden` must be true or false.', 400, 'INVALID_PROJECT');
+  const saved = await repository.updateProject(slug, { hidden });
+  if (!saved) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
+}
+
 async function deleteProject(slug) {
   const project = await repository.deleteProject(slug);
   if (!project) throw new AppError('Project not found.', 404, 'PROJECT_NOT_FOUND');
@@ -178,4 +191,4 @@ function pathExtension(filename = '') {
   return filename.split('.').pop().toLowerCase();
 }
 
-module.exports = { getPublicContent, saveStats, saveSite, uploadAsset, removeAsset, createProject, updateProject, deleteProject, serveMedia };
+module.exports = { getPublicContent, getAdminContent, saveStats, saveSite, uploadAsset, removeAsset, createProject, updateProject, setProjectHidden, deleteProject, serveMedia };

@@ -1,5 +1,5 @@
 import { useContent } from "../../content/ContentContext";
-import { deleteProject, saveSite } from "../../content/api";
+import { deleteProject, saveSite, setProjectHidden } from "../../content/api";
 import Blueprint from "../../components/ui/Blueprint";
 import Button from "../../components/ui/Button";
 import { categoryVariant } from "../../data/siteData";
@@ -10,15 +10,20 @@ import useSave from "./useSave";
 import ViewPage from "./ViewPage";
 
 export default function AdminProjects() {
-  const { projects, company, copy } = useContent();
+  const { allProjects: projects, company, copy } = useContent();
   const { save, busy, status } = useSave();
   const { order, dirty, discard, dragging, dragProps, moveButtons } = useReorder(projects);
+  const hiddenCount = projects.filter((p) => p.hidden).length;
 
   function submit(event) {
     event.preventDefault();
     const nextCopy = { ...copy, projectOrder: order.map((project) => project.id) };
     delete nextCopy.featuredProjectFirst;
     save(() => saveSite({ company, copy: nextCopy }), "Project order saved.");
+  }
+
+  function toggle(p) {
+    save(() => setProjectHidden(p.id, !p.hidden), p.hidden ? `“${p.title}” is shown on the website.` : `“${p.title}” is hidden from the website.`);
   }
 
   function remove(p) {
@@ -33,8 +38,8 @@ export default function AdminProjects() {
 
       <form onSubmit={submit}>
         <Section
-          title={`All projects (${projects.length})`}
-          note="Drag projects or use the arrows, then save the order."
+          title={`All projects (${projects.length}${hiddenCount ? `, ${hiddenCount} hidden` : ""})`}
+          note="Drag projects or use the arrows, then save the order. Hide and Show work straight away."
           actions={<Button to="/admin/projects/new" variant="outline">+ New project</Button>}
         >
           {projects.length ? (
@@ -42,14 +47,15 @@ export default function AdminProjects() {
               {order.map((p, i) => (
                 <li key={p.id} {...dragProps(p.id)} className={rowClass(dragging === p.id)}>
                   <span aria-hidden="true" className="cursor-grab text-xl text-muted select-none">⠿</span>
-                  <Blueprint variant={categoryVariant[p.category]} photo={p.photos[0]} label={p.title} className="h-20 w-30 rounded-lg" />
+                  <Blueprint variant={categoryVariant[p.category]} photo={p.photos[0]} label={p.title} className={`h-20 w-30 rounded-lg ${p.hidden ? "opacity-50" : ""}`} />
                   <div className="min-w-40 flex-1">
                     <p className="text-[13px] leading-[23px] font-bold text-gold-700">{p.category}{p.place && ` · ${p.place}`}</p>
                     <h3 className="text-body font-bold">{i + 1}. {p.title}</h3>
-                    <p className="text-[15px] leading-[26px] text-muted">{p.photos.length ? `${p.photos.length} photo(s)` : "No photos yet"}</p>
+                    <p className="text-[15px] leading-[26px] text-muted">{p.photos.length ? `${p.photos.length} photo(s)` : "No photos yet"}{p.hidden && <strong className="text-ink"> · Hidden from the website</strong>}</p>
                   </div>
                   {moveButtons(p.id, p.title)}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" className="w-22" disabled={busy} onClick={() => toggle(p)} aria-label={`${p.hidden ? "Show" : "Hide"} ${p.title}`}>{p.hidden ? "Show" : "Hide"}</Button>
                     <Button to={`/admin/projects/${encodeURIComponent(p.id)}`} variant="outline" size="sm" aria-label={`Edit ${p.title}`}>Edit</Button>
                     <Button variant="danger" size="sm" disabled={busy} onClick={() => remove(p)} aria-label={`Delete ${p.title}`}>Delete</Button>
                   </div>

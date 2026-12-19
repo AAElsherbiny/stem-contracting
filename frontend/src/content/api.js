@@ -1,4 +1,4 @@
-import { getAdminToken, hasAdminSession } from "../api/adminSession";
+import { clearAdminToken, getAdminToken, hasAdminSession } from "../api/adminSession";
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || "/backend-api").replace(/\/$/, "");
 
@@ -8,17 +8,31 @@ function inSavedOrder(projects, order = []) {
   return [...projects].sort((a, b) => place(a) - place(b));
 }
 
-export async function loadContent() {
+// Signed-in admins also get the hidden projects.
+async function fetchContent(first) {
+  const options = { cache: "no-store", signal: AbortSignal.timeout(6000) };
+  if (!hasAdminSession()) return fetch(`${apiBase}/content`, options);
+  const response = await fetch(`${apiBase}/admin/content`, { ...options, headers: { Authorization: `Bearer ${getAdminToken()}` } });
+  // An old session is dropped when the site opens. Later on, the content already loaded is kept, so typed work is not lost.
+  if (response.status !== 401 || !first) return response;
+  clearAdminToken();
+  return fetchContent();
+}
+
+// `projects` is what visitors see. `allProjects` is for the admin panel.
+export async function loadContent({ first = false } = {}) {
   const [contentResponse, servicesResponse] = await Promise.all([
-    fetch(`${apiBase}/content`, { cache: "no-store", signal: AbortSignal.timeout(6000) }),
+    fetchContent(first),
     fetch(`${apiBase}/services`, { cache: "no-store", signal: AbortSignal.timeout(6000) }),
   ]);
   if (![contentResponse, servicesResponse].every((response) => response.ok)) throw new Error("API unavailable");
   const [content, services] = await Promise.all([contentResponse.json(), servicesResponse.json()]);
   const company = content.company;
+  const allProjects = inSavedOrder(content.projects, content.copy?.projectOrder);
   return {
     ...content,
-    projects: inSavedOrder(content.projects, content.copy?.projectOrder),
+    projects: allProjects.filter((project) => !project.hidden),
+    allProjects,
     services,
     company,
     site: {
@@ -96,6 +110,7 @@ export const removeProfile = (url) => send("DELETE", `profile/${mediaId(url)}`);
 
 export const createProject = (info) => json("POST", "projects", info);
 export const updateProject = (id, info) => json("PUT", project(id), info);
+export const setProjectHidden = (id, hidden) => json("PUT", `${project(id)}/visibility`, { hidden });
 export const deleteProject = (id) => send("DELETE", project(id));
 export const addProjectPhotos = (id, files) => uploadAll(`${project(id)}/photos`, files);
 export const removeProjectPhoto = (id, url) => send("DELETE", `${project(id)}/photos/${mediaId(url)}`);

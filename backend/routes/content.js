@@ -7,6 +7,7 @@ publicRouter.get('/', controller.get);
 
 const adminRouter = express.Router();
 adminRouter.use(requireAdmin);
+adminRouter.get('/', controller.getAdmin);
 adminRouter.put('/stats', controller.stats);
 adminRouter.put('/site', controller.site);
 adminRouter.post('/logo', express.raw({ type: 'image/*', limit: '25mb' }), controller.logoUpload);
@@ -21,6 +22,7 @@ adminRouter.post('/service-categories/:category/photos', express.raw({ type: 'im
 adminRouter.delete('/service-categories/:category/photos/:id', controller.serviceCategoryPhotoRemove);
 adminRouter.post('/projects', controller.projectCreate);
 adminRouter.put('/projects/:slug', controller.projectUpdate);
+adminRouter.put('/projects/:slug/visibility', controller.projectVisibility);
 adminRouter.delete('/projects/:slug', controller.projectDelete);
 adminRouter.post('/projects/:slug/photos', express.raw({ type: 'image/*', limit: '25mb' }), controller.projectPhotoAdd);
 adminRouter.delete('/projects/:slug/photos/:id', controller.projectPhotoRemove);
