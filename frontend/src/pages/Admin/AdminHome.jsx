@@ -11,6 +11,7 @@ import Status from "./Status";
 import { useDraft, withDiscard } from "./unsaved";
 import useSave from "./useSave";
 import ViewPage from "./ViewPage";
+import { DEFAULT_SLIDE_SECONDS } from "../Home/components/Hero";
 
 function LogoSection() {
   const { logo } = useContent();
@@ -52,6 +53,28 @@ const HeroText = withDiscard(function HeroText({ discard }) {
   );
 });
 
+const SlideTime = withDiscard(function SlideTime({ discard }) {
+  const { company, copy } = useContent();
+  const [seconds, setSeconds] = useState(String(copy.sliderSeconds ?? DEFAULT_SLIDE_SECONDS));
+  const { save, busy, status, setStatus } = useSave();
+  const { dirty, markSaved } = useDraft([seconds]);
+
+  async function submit(event) {
+    event.preventDefault();
+    const nextCopy = { ...copy, sliderSeconds: Number(seconds) };
+    if (await save(() => saveSite({ company, copy: nextCopy }), "Slide time saved.")) markSaved();
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-8">
+      <div className="max-w-[384px]">
+        <Field label="Seconds before the next photo (0 turns it off)" type="number" min={0} max={60} step={1} required value={seconds} onChange={(e) => { setSeconds(e.target.value); setStatus(null); }} />
+      </div>
+      <SaveBar label="Save slide time" busy={busy} status={status} dirty={dirty} discard={discard} />
+    </form>
+  );
+});
+
 function Slider() {
   const { slider } = useContent();
   const { save, busy, status, setStatus } = useSave();
@@ -71,6 +94,7 @@ function Slider() {
     <Section title="Slider photos" note={`One slide per photo (${slider.length} now). With no photos, a line drawing is shown.`}>
       <PhotoGrid photos={slider} onAdd={add} onRemove={remove} disabled={busy} />
       <Status busy={busy} status={status} />
+      <SlideTime />
     </Section>
   );
 }

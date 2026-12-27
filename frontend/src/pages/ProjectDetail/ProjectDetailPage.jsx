@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useContent } from "../../content/ContentContext";
 import useTitle from "../../components/useTitle";
 import Button from "../../components/ui/Button";
-import CarouselControls from "../../components/ui/CarouselControls";
+import CarouselControls, { SideArrows } from "../../components/ui/CarouselControls";
 import ProjectCard from "../../components/ui/ProjectCard";
 import PlaceholderPage from "../PlaceholderPage";
 
@@ -28,20 +28,19 @@ function Detail({ id }) {
 
   return (
     <>
-      <section className="wrap pt-12 lg:pt-[111px]">
+      <section className="wrap pt-6 lg:pt-10">
         <Link to="/projects" className="text-body inline-block font-bold text-gold-700 hover:text-ink">← {copy.allProjects || "All projects"}</Link>
         <h1 className="title-page mt-4">{p.title}</h1>
         <p className="text-body mt-2 text-muted">{p.category}{p.place && ` · ${p.place}`}</p>
 
         {slides.length > 0 && <div className="relative mt-8 aspect-video overflow-hidden rounded-2xl">
           <img src={s.photo} alt={`${p.title} view ${i + 1}`} className="h-full w-full object-cover" />
+          {n > 1 && <SideArrows onPrev={() => setI((i + n - 1) % n)} onNext={() => setI((i + 1) % n)} label="image" />}
         </div>}
         {slides.length > 1 && <CarouselControls
           count={n}
           index={i % n}
           onSelect={setI}
-          onPrev={() => setI((i + n - 1) % n)}
-          onNext={() => setI((i + 1) % n)}
           label="image"
           className="mt-6"
         />}
