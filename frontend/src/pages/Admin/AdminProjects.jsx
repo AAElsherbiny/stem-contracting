@@ -39,7 +39,7 @@ export default function AdminProjects() {
       <form onSubmit={submit}>
         <Section
           title={`All projects (${projects.length}${hiddenCount ? `, ${hiddenCount} hidden` : ""})`}
-          note="Drag projects or use the arrows, then save the order. Hide and Show work straight away."
+          note="Drag projects or use the arrows, then save the order. The green Shown or red Hidden button changes this straight away."
           actions={<Button to="/admin/projects/new" variant="outline">+ New project</Button>}
         >
           {projects.length ? (
@@ -55,7 +55,7 @@ export default function AdminProjects() {
                   </div>
                   {moveButtons(p.id, p.title)}
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" className="w-22" disabled={busy} onClick={() => toggle(p)} aria-label={`${p.hidden ? "Show" : "Hide"} ${p.title}`}>{p.hidden ? "Show" : "Hide"}</Button>
+                    <Button variant={p.hidden ? "hidden" : "shown"} size="sm" className="w-32" disabled={busy} onClick={() => toggle(p)} title={p.hidden ? "Select to show on the website" : "Select to hide from the website"} aria-label={`${p.hidden ? "Hidden" : "Shown"}: ${p.hidden ? "show" : "hide"} ${p.title}`}>{p.hidden ? "✕ Hidden" : "✓ Shown"}</Button>
                     <Button to={`/admin/projects/${encodeURIComponent(p.id)}`} variant="outline" size="sm" aria-label={`Edit ${p.title}`}>Edit</Button>
                     <Button variant="danger" size="sm" disabled={busy} onClick={() => remove(p)} aria-label={`Delete ${p.title}`}>Delete</Button>
                   </div>
