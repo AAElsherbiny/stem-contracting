@@ -32,7 +32,7 @@ Open the **Projects** tab.
 
 **Edit a project:** select **Edit**, make your changes and select **Save changes**. Nothing is saved until then, including photo changes.
 
-**Hide a project:** select **Hide**. It leaves the website straight away, but stays in this list with its photos and its place in the order. Select **Show** to bring it back. While it is hidden, links to its page show “not found”.
+**Hide a project:** select its green **Shown** button. It leaves the website straight away, but stays in this list with its photos and its place in the order. The button turns red and reads **Hidden**; select it again to bring the project back. While it is hidden, links to its page show “not found”.
 
 **Delete a project:** select **Delete** and confirm. Its photos are deleted too.
 
@@ -60,6 +60,7 @@ Open the **Home page** tab.
 - **Logo:** upload, replace or remove it.
 - **Main heading and text:** shown over the slider photos. Select **Save heading and text**.
 - **Slider photos:** one slide per photo. Without photos, a line drawing is shown. Landscape photos look best.
+- **Slide time:** how many seconds each photo stays before the next one. Select **Save slide time**. Enter 0 to stop the automatic change. Visitors whose device asks for reduced motion change photos by hand.
 - **Statistics:** numbers such as "50+ Projects". Tick **Show on the home page**, then select **Save statistics**. Up to 12 are kept.
 
 ## Services
